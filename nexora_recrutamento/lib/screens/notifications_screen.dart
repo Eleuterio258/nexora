@@ -4,6 +4,8 @@ import '../features/notifications/data/models/notification_model.dart';
 import '../features/notifications/presentation/bloc/notifications_bloc.dart';
 import '../l10n/strings.dart';
 import '../widgets/nexora_logo.dart';
+import '../widgets/app_button.dart';
+import '../widgets/app_feedback.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -42,13 +44,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     children: [
                       Row(
                         children: [
-                          IconButton(
-                            icon: const Icon(
-                              Icons.arrow_back,
-                              color: Colors.white,
-                              size: 22,
-                            ),
-                            padding: EdgeInsets.zero,
+                          AppIconButton(
+                            icon: Icons.arrow_back,
+                            tooltip: MaterialLocalizations.of(
+                              context,
+                            ).backButtonTooltip,
+                            inverse: true,
                             onPressed: () => Navigator.pop(context),
                           ),
                           const SizedBox(width: 4),
@@ -66,21 +67,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           BlocBuilder<NotificationsBloc, NotificationsState>(
                             builder: (context, state) {
                               final unread = state is NotificationsLoaded
-                                  ? state.notifications.where((n) => !n.lida).length
+                                  ? state.notifications
+                                        .where((n) => !n.lida)
+                                        .length
                                   : 0;
                               if (unread == 0) return const SizedBox.shrink();
-                              return TextButton(
+                              return AppButton.tertiary(
+                                label: strings.notifMarkAllRead,
+                                size: AppButtonSize.small,
+                                inverse: true,
                                 onPressed: _markAllRead,
-                                style: TextButton.styleFrom(
-                                  foregroundColor: Colors.white70,
-                                  padding: EdgeInsets.zero,
-                                  minimumSize: Size.zero,
-                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                ),
-                                child: Text(
-                                  strings.notifMarkAllRead,
-                                  style: const TextStyle(fontSize: 13),
-                                ),
                               );
                             },
                           ),
@@ -100,7 +96,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           BlocBuilder<NotificationsBloc, NotificationsState>(
                             builder: (context, state) {
                               final unread = state is NotificationsLoaded
-                                  ? state.notifications.where((n) => !n.lida).length
+                                  ? state.notifications
+                                        .where((n) => !n.lida)
+                                        .length
                                   : 0;
                               if (unread == 0) return const SizedBox.shrink();
                               return Row(
@@ -147,14 +145,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               child: Container(
                 decoration: const BoxDecoration(
                   color: Color(0xFFE8F5EE),
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(24),
-                  ),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
                 ),
                 child: BlocBuilder<NotificationsBloc, NotificationsState>(
                   builder: (context, state) {
                     if (state is NotificationsLoading) {
-                      return const Center(child: CircularProgressIndicator());
+                      return const AppSkeletonList(withAvatar: false);
                     }
 
                     final notifications = state is NotificationsLoaded
@@ -162,14 +158,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         : <NotificationModel>[];
 
                     if (notifications.isEmpty) {
-                      return Center(
-                        child: Text(
-                          strings.notifEmpty,
-                          style: const TextStyle(
-                            color: Color(0xFF9AA5B1),
-                            fontSize: 15,
-                          ),
-                        ),
+                      return AppStateView(
+                        kind: AppStateKind.empty,
+                        icon: Icons.notifications_none,
+                        title: strings.notifEmpty,
                       );
                     }
 
@@ -179,9 +171,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       separatorBuilder: (_, _) => const SizedBox(height: 10),
                       itemBuilder: (context, i) => _NotifCard(
                         notif: notifications[i],
-                        onTap: () => context
-                            .read<NotificationsBloc>()
-                            .add(NotificationMarkedAsRead(notifications[i].id)),
+                        onTap: () => context.read<NotificationsBloc>().add(
+                          NotificationMarkedAsRead(notifications[i].id),
+                        ),
                       ),
                     );
                   },
@@ -277,11 +269,7 @@ class _NotifCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Center(
-                      child: Icon(
-                        _typeIcon,
-                        color: Colors.white,
-                        size: 22,
-                      ),
+                      child: Icon(_typeIcon, color: Colors.white, size: 22),
                     ),
                   ),
                 ],

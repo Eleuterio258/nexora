@@ -6,6 +6,8 @@ import '../widgets/nexora_logo.dart';
 import 'application_detail_screen.dart';
 import 'chat_screen.dart';
 import 'notifications_screen.dart';
+import '../widgets/app_feedback.dart';
+import '../widgets/app_search_field.dart';
 
 // ApplicationBloc é fornecido globalmente em app.dart (MultiBlocProvider) —
 // o carregamento inicial é despoletado em main_screen.dart.
@@ -63,8 +65,8 @@ class _ApplicationsViewState extends State<_ApplicationsView> {
                             onTap: () => Navigator.push(
                               context,
                               MaterialPageRoute(
-                                  builder: (_) =>
-                                      const NotificationsScreen()),
+                                builder: (_) => const NotificationsScreen(),
+                              ),
                             ),
                             child: const Icon(
                               Icons.notifications_outlined,
@@ -105,38 +107,10 @@ class _ApplicationsViewState extends State<_ApplicationsView> {
                     // Search
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                      child: Container(
-                        height: 46,
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade100,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          children: [
-                            const SizedBox(width: 12),
-                            Icon(
-                              Icons.search,
-                              color: Colors.grey.shade400,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: TextField(
-                                onChanged: (v) =>
-                                    setState(() => _query = v.trim().toLowerCase()),
-                                decoration: InputDecoration(
-                                  hintText: 'Pesquisar candidaturas',
-                                  hintStyle: TextStyle(
-                                    color: Colors.grey.shade400,
-                                    fontSize: 14,
-                                  ),
-                                  border: InputBorder.none,
-                                  isDense: true,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                      child: AppSearchField(
+                        hint: 'Pesquisar candidaturas',
+                        onChanged: (v) =>
+                            setState(() => _query = v.trim().toLowerCase()),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -146,31 +120,46 @@ class _ApplicationsViewState extends State<_ApplicationsView> {
                         builder: (context, state) {
                           if (state is ApplicationLoading ||
                               state is ApplicationInitial) {
-                            return const Center(
-                                child: CircularProgressIndicator());
+                            return const AppSkeletonList();
                           }
                           if (state is ApplicationFailureState) {
-                            return Center(
-                              child: Text(state.message,
-                                  style: TextStyle(color: Colors.grey.shade600)),
+                            return AppStateView.error(
+                              message: state.message,
+                              onAction: () => context
+                                  .read<ApplicationBloc>()
+                                  .add(const ApplicationsLoadRequested()),
                             );
                           }
-                          final apps =
-                              state is ApplicationsLoaded ? state.applications : <Application>[];
+                          final apps = state is ApplicationsLoaded
+                              ? state.applications
+                              : <Application>[];
                           final filtered = _query.isEmpty
                               ? apps
                               : apps
-                                  .where((a) =>
-                                      a.jobTitle.toLowerCase().contains(_query))
-                                  .toList();
+                                    .where(
+                                      (a) => a.jobTitle.toLowerCase().contains(
+                                        _query,
+                                      ),
+                                    )
+                                    .toList();
 
                           if (filtered.isEmpty) {
-                            return Center(
-                              child: Text(
-                                'Ainda não submeteu nenhuma candidatura.',
-                                style: TextStyle(color: Colors.grey.shade600),
-                              ),
-                            );
+                            // Distingue "ainda nao ha nada" de "a pesquisa nao encontrou nada".
+                            return apps.isEmpty
+                                ? const AppStateView(
+                                    kind: AppStateKind.empty,
+                                    icon: Icons.description_outlined,
+                                    title: 'Ainda sem candidaturas',
+                                    message:
+                                        'Ainda não submeteu nenhuma candidatura.',
+                                  )
+                                : const AppStateView(
+                                    kind: AppStateKind.empty,
+                                    icon: Icons.search_off,
+                                    title: 'Sem resultados',
+                                    message:
+                                        'Nenhuma candidatura corresponde à pesquisa.',
+                                  );
                           }
 
                           return ListView.separated(

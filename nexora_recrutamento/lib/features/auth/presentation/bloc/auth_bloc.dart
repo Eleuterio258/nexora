@@ -24,12 +24,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required Logout logout,
     required GetCurrentUser getCurrentUser,
     required UpdateProfile updateProfile,
-  })  : _login = login,
-        _register = register,
-        _logout = logout,
-        _getCurrentUser = getCurrentUser,
-        _updateProfile = updateProfile,
-        super(const AuthInitial()) {
+  }) : _login = login,
+       _register = register,
+       _logout = logout,
+       _getCurrentUser = getCurrentUser,
+       _updateProfile = updateProfile,
+       super(const AuthInitial()) {
     on<AuthCheckRequested>(_onCheck);
     on<AuthLoginRequested>(_onLogin);
     on<AuthRegisterRequested>(_onRegister);
@@ -38,7 +38,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Future<void> _onCheck(
-      AuthCheckRequested event, Emitter<AuthState> emit) async {
+    AuthCheckRequested event,
+    Emitter<AuthState> emit,
+  ) async {
     emit(const AuthLoading());
     final result = await _getCurrentUser(const NoParams());
     result.fold(
@@ -48,10 +50,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Future<void> _onLogin(
-      AuthLoginRequested event, Emitter<AuthState> emit) async {
+    AuthLoginRequested event,
+    Emitter<AuthState> emit,
+  ) async {
     emit(const AuthLoading());
-    final result =
-        await _login(LoginParams(email: event.email, password: event.password));
+    final result = await _login(
+      LoginParams(email: event.email, password: event.password),
+    );
     result.fold(
       (failure) => emit(AuthFailureState(failure.message)),
       (user) => emit(AuthAuthenticated(user)),
@@ -59,13 +64,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Future<void> _onRegister(
-      AuthRegisterRequested event, Emitter<AuthState> emit) async {
+    AuthRegisterRequested event,
+    Emitter<AuthState> emit,
+  ) async {
     emit(const AuthLoading());
-    final result = await _register(RegisterParams(
-      nome: event.nome,
-      email: event.email,
-      password: event.password,
-    ));
+    final result = await _register(
+      RegisterParams(
+        nome: event.nome,
+        email: event.email,
+        password: event.password,
+      ),
+    );
     result.fold(
       (failure) => emit(AuthFailureState(failure.message)),
       (user) => emit(AuthAuthenticated(user)),
@@ -73,13 +82,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Future<void> _onLogout(
-      AuthLogoutRequested event, Emitter<AuthState> emit) async {
+    AuthLogoutRequested event,
+    Emitter<AuthState> emit,
+  ) async {
     await _logout(const NoParams());
     emit(const AuthUnauthenticated());
   }
 
   Future<void> _onUpdateProfile(
-      AuthProfileUpdateRequested event, Emitter<AuthState> emit) async {
+    AuthProfileUpdateRequested event,
+    Emitter<AuthState> emit,
+  ) async {
     emit(const AuthLoading());
     final result = await _updateProfile(
       UpdateProfileParams(nome: event.nome, telefone: event.telefone),

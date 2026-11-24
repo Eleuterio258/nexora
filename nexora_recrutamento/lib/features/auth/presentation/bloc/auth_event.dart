@@ -40,10 +40,7 @@ class AuthLogoutRequested extends AuthEvent {
 class AuthProfileUpdateRequested extends AuthEvent {
   final String nome;
   final String? telefone;
-  const AuthProfileUpdateRequested({
-    required this.nome,
-    this.telefone,
-  });
+  const AuthProfileUpdateRequested({required this.nome, this.telefone});
   @override
   List<Object?> get props => [nome, telefone];
 }

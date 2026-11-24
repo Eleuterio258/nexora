@@ -6,6 +6,9 @@ import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/jobs/domain/entities/job.dart';
 import '../features/jobs/presentation/bloc/job_bloc.dart';
 import '../widgets/nexora_logo.dart';
+import '../widgets/app_button.dart';
+import '../widgets/app_feedback.dart';
+import '../widgets/app_text_field.dart';
 
 class JobDetailsScreen extends StatefulWidget {
   final Job job;
@@ -43,11 +46,13 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
     SharePlus.instance.share(
       ShareParams(
         subject: job.title,
-        text: 'Vaga: ${job.title} — ${job.company}\n'
+        text:
+            'Vaga: ${job.title} — ${job.company}\n'
             '${job.location} · ${job.type}\n\n'
             'Vê os detalhes na app Nexora Recrutamento:\n$link',
-        sharePositionOrigin:
-            box != null ? box.localToGlobal(Offset.zero) & box.size : null,
+        sharePositionOrigin: box != null
+            ? box.localToGlobal(Offset.zero) & box.size
+            : null,
       ),
     );
   }
@@ -55,9 +60,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
   void _openApplySheet(BuildContext context) {
     final authState = context.read<AuthBloc>().state;
     if (authState is! AuthAuthenticated) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Inicie sessão para se candidatar.')),
-      );
+      AppToast.warning(context, 'Inicie sessão para se candidatar.');
       return;
     }
     final user = authState.user;
@@ -80,8 +83,9 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF1A2E2A)),
+        leading: AppIconButton(
+          icon: Icons.arrow_back,
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () => Navigator.pop(context),
         ),
         title: Row(
@@ -103,11 +107,10 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
         ),
         centerTitle: true,
         actions: [
-          IconButton(
-            icon: Icon(
-              _saved ? Icons.bookmark : Icons.bookmark_border,
-              color: const Color(0xFF1A2E2A),
-            ),
+          AppIconButton(
+            icon: _saved ? Icons.bookmark : Icons.bookmark_border,
+            tooltip: _saved ? 'Remover dos guardados' : 'Guardar vaga',
+            selected: _saved,
             onPressed: _toggleSave,
           ),
         ],
@@ -137,12 +140,20 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                     child: Row(
                       children: [
                         if (job.category.isNotEmpty)
-                          _MetaChip(icon: Icons.work_outline, label: job.category),
+                          _MetaChip(
+                            icon: Icons.work_outline,
+                            label: job.category,
+                          ),
                         if (job.category.isNotEmpty) const SizedBox(width: 10),
                         _MetaChip(
-                            icon: Icons.location_on_outlined, label: job.location),
+                          icon: Icons.location_on_outlined,
+                          label: job.location,
+                        ),
                         const SizedBox(width: 10),
-                        _MetaChip(icon: Icons.business_outlined, label: job.type),
+                        _MetaChip(
+                          icon: Icons.business_outlined,
+                          label: job.type,
+                        ),
                       ],
                     ),
                   ),
@@ -154,7 +165,11 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                       color: Colors.white,
                       borderRadius: BorderRadius.all(Radius.circular(8)),
                       boxShadow: [
-                        BoxShadow(color: Color(0x07000000), blurRadius: 8, offset: Offset(0, 2)),
+                        BoxShadow(
+                          color: Color(0x07000000),
+                          blurRadius: 8,
+                          offset: Offset(0, 2),
+                        ),
                       ],
                     ),
                     child: Row(
@@ -179,7 +194,11 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                                     ),
                                   ),
                                   const SizedBox(width: 4),
-                                  const Icon(Icons.verified, color: kPrimary, size: 16),
+                                  const Icon(
+                                    Icons.verified,
+                                    color: kPrimary,
+                                    size: 16,
+                                  ),
                                 ],
                               ),
                               const SizedBox(height: 3),
@@ -204,19 +223,22 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                   Row(
                     children: [
                       _TabItem(
-                          label: 'Descrição',
-                          active: _tab == 0,
-                          onTap: () => setState(() => _tab = 0)),
+                        label: 'Descrição',
+                        active: _tab == 0,
+                        onTap: () => setState(() => _tab = 0),
+                      ),
                       const SizedBox(width: 24),
                       _TabItem(
-                          label: 'Requisitos',
-                          active: _tab == 1,
-                          onTap: () => setState(() => _tab = 1)),
+                        label: 'Requisitos',
+                        active: _tab == 1,
+                        onTap: () => setState(() => _tab = 1),
+                      ),
                       const SizedBox(width: 24),
                       _TabItem(
-                          label: 'Benefícios',
-                          active: _tab == 2,
-                          onTap: () => setState(() => _tab = 2)),
+                        label: 'Benefícios',
+                        active: _tab == 2,
+                        onTap: () => setState(() => _tab = 2),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 4),
@@ -236,7 +258,10 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                             ? job.about!
                             : job.description,
                         style: const TextStyle(
-                            color: Color(0xFF4A5568), fontSize: 14, height: 1.6),
+                          color: Color(0xFF4A5568),
+                          fontSize: 14,
+                          height: 1.6,
+                        ),
                       ),
                     ),
                     if (job.responsibilities.isNotEmpty) ...[
@@ -363,44 +388,22 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                         const SizedBox(width: 12),
                         BlocBuilder<ApplicationBloc, ApplicationState>(
                           builder: (context, state) {
-                            final jaCandidatou = state is ApplicationsLoaded &&
-                                state.applications
-                                    .any((a) => a.jobId == job.id);
+                            final jaCandidatou =
+                                state is ApplicationsLoaded &&
+                                state.applications.any(
+                                  (a) => a.jobId == job.id,
+                                );
                             return SizedBox(
-                              height: 52,
-                              child: ElevatedButton.icon(
+                              child: AppButton.primary(
+                                label: jaCandidatou
+                                    ? 'Já se candidatou'
+                                    : 'Candidatar-me',
+                                icon: jaCandidatou
+                                    ? Icons.check_circle_outline
+                                    : Icons.send_rounded,
                                 onPressed: jaCandidatou
                                     ? null
                                     : () => _openApplySheet(context),
-                                icon: Icon(
-                                  jaCandidatou
-                                      ? Icons.check_circle_outline
-                                      : Icons.send_rounded,
-                                  size: 18,
-                                ),
-                                label: Text(
-                                  jaCandidatou
-                                      ? 'Já se candidatou'
-                                      : 'Candidatar-me',
-                                  style: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: kPrimary,
-                                  foregroundColor: Colors.white,
-                                  disabledBackgroundColor:
-                                      Colors.grey.shade300,
-                                  disabledForegroundColor:
-                                      Colors.grey.shade600,
-                                  elevation: 0,
-                                  padding:
-                                      const EdgeInsets.symmetric(horizontal: 24),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
                               ),
                             );
                           },
@@ -443,7 +446,11 @@ class _ApplySheet extends StatefulWidget {
   final Job job;
   final String nome;
   final String email;
-  const _ApplySheet({required this.job, required this.nome, required this.email});
+  const _ApplySheet({
+    required this.job,
+    required this.nome,
+    required this.email,
+  });
 
   @override
   State<_ApplySheet> createState() => _ApplySheetState();
@@ -451,6 +458,9 @@ class _ApplySheet extends StatefulWidget {
 
 class _ApplySheetState extends State<_ApplySheet> {
   final _coverCtrl = TextEditingController();
+
+  /// Erro ao enviar: fica na folha ate nova tentativa (nao desaparece).
+  String? _submitError;
 
   @override
   void dispose() {
@@ -465,14 +475,12 @@ class _ApplySheetState extends State<_ApplySheet> {
         if (state is ApplicationSubmitted) {
           Navigator.pop(context);
           // Actualiza a lista partilhada para Applications/Dashboard reflectirem já a nova candidatura.
-          context.read<ApplicationBloc>().add(const ApplicationsLoadRequested());
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Candidatura enviada com sucesso!')),
+          context.read<ApplicationBloc>().add(
+            const ApplicationsLoadRequested(),
           );
+          AppToast.success(context, 'Candidatura enviada.');
         } else if (state is ApplicationFailureState) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message)),
-          );
+          setState(() => _submitError = state.message);
         }
       },
       child: Padding(
@@ -489,50 +497,48 @@ class _ApplySheetState extends State<_ApplySheet> {
             Text(
               'Candidatar-me a ${widget.job.title}',
               style: const TextStyle(
-                  fontSize: 17, fontWeight: FontWeight.w700, color: Color(0xFF1A2E2A)),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _coverCtrl,
-              maxLines: 5,
-              decoration: InputDecoration(
-                hintText: 'Escreva uma breve carta de apresentação (opcional)',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF1A2E2A),
               ),
             ),
             const SizedBox(height: 16),
+            AppTextField(
+              label: 'Carta de apresentação (opcional)',
+              controller: _coverCtrl,
+              type: AppFieldType.multiline,
+              hint: 'Escreva uma breve apresentação',
+            ),
+            if (_submitError != null) ...[
+              const SizedBox(height: 16),
+              AppInlineAlert(
+                type: AppFeedbackType.error,
+                title: 'Candidatura não enviada',
+                message: _submitError!,
+              ),
+            ],
+            const SizedBox(height: 24),
             BlocBuilder<ApplicationBloc, ApplicationState>(
               builder: (context, state) {
                 final loading = state is ApplicationLoading;
                 return SizedBox(
                   width: double.infinity,
-                  height: 52,
-                  child: ElevatedButton(
-                    onPressed: loading
-                        ? null
-                        : () => context.read<ApplicationBloc>().add(
-                              ApplicationSubmitRequested(
-                                jobId: widget.job.id,
-                                jobTitle: widget.job.title,
-                                nome: widget.nome,
-                                email: widget.email,
-                                coverLetter: _coverCtrl.text.trim(),
-                              ),
-                            ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: kPrimary,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                    ),
-                    child: loading
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                                strokeWidth: 2.4, color: Colors.white),
-                          )
-                        : const Text('Enviar candidatura'),
+                  child: AppButton.primary(
+                    label: 'Enviar candidatura',
+                    loading: loading,
+                    expand: true,
+                    onPressed: () {
+                      setState(() => _submitError = null);
+                      context.read<ApplicationBloc>().add(
+                        ApplicationSubmitRequested(
+                          jobId: widget.job.id,
+                          jobTitle: widget.job.title,
+                          nome: widget.nome,
+                          email: widget.email,
+                          coverLetter: _coverCtrl.text.trim(),
+                        ),
+                      );
+                    },
                   ),
                 );
               },
@@ -556,8 +562,10 @@ class _MetaChip extends StatelessWidget {
       children: [
         Icon(icon, size: 15, color: Colors.grey.shade500),
         const SizedBox(width: 5),
-        Text(label,
-            style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
+        Text(
+          label,
+          style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+        ),
       ],
     );
   }
@@ -567,8 +575,11 @@ class _TabItem extends StatelessWidget {
   final String label;
   final bool active;
   final VoidCallback onTap;
-  const _TabItem(
-      {required this.label, required this.active, required this.onTap});
+  const _TabItem({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -580,8 +591,7 @@ class _TabItem extends StatelessWidget {
             label,
             style: TextStyle(
               color: active ? kPrimary : Colors.grey.shade500,
-              fontWeight:
-                  active ? FontWeight.w600 : FontWeight.w400,
+              fontWeight: active ? FontWeight.w600 : FontWeight.w400,
               fontSize: 14,
             ),
           ),
@@ -651,10 +661,7 @@ class _ExpandableSection extends StatelessWidget {
             ],
           ),
         ),
-        if (expanded) ...[
-          const SizedBox(height: 14),
-          child,
-        ],
+        if (expanded) ...[const SizedBox(height: 14), child],
       ],
     );
   }
@@ -674,9 +681,14 @@ class _BulletItem extends StatelessWidget {
           const Icon(Icons.check_circle, color: kPrimary, size: 18),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(text,
-                style: const TextStyle(
-                    color: Color(0xFF4A5568), fontSize: 14, height: 1.4)),
+            child: Text(
+              text,
+              style: const TextStyle(
+                color: Color(0xFF4A5568),
+                fontSize: 14,
+                height: 1.4,
+              ),
+            ),
           ),
         ],
       ),
@@ -703,7 +715,11 @@ class _BenefitCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.all(Radius.circular(8)),
         boxShadow: [
-          BoxShadow(color: Color(0x07000000), blurRadius: 8, offset: Offset(0, 2)),
+          BoxShadow(
+            color: Color(0x07000000),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
@@ -787,9 +803,7 @@ class _BarAction extends StatelessWidget {
       child: Container(
         height: 38,
         decoration: BoxDecoration(
-          color: active
-              ? const Color(0xFFE8F8F0)
-              : const Color(0xFFF5F7FA),
+          color: active ? const Color(0xFFE8F8F0) : const Color(0xFFF5F7FA),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(

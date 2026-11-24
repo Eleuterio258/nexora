@@ -26,7 +26,8 @@ class ApplicationModel extends Application {
       jobId: json['vaga_id'] as int? ?? 0,
       jobTitle: json['vaga_titulo'] as String? ?? '',
       company: 'E258Tech',
-      jobDescription: json['vaga_descricao'] as String? ??
+      jobDescription:
+          json['vaga_descricao'] as String? ??
           json['descricao'] as String? ??
           json['description'] as String? ??
           '',
@@ -35,7 +36,8 @@ class ApplicationModel extends Application {
           ? DateTime.parse(json['criado_em'] as String)
           : DateTime.now(),
       status: ApplicationStatusLabel.fromString(
-          json['estado'] as String? ?? ''),
+        json['estado'] as String? ?? '',
+      ),
       logoUrl: '',
       trackingCode: json['codigo_acompanhamento'] as String?,
       interviewDate: json['entrevista_data'] != null

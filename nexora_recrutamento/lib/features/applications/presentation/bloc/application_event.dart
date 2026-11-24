@@ -26,6 +26,12 @@ class ApplicationSubmitRequested extends ApplicationEvent {
     required this.coverLetter,
   });
   @override
-  List<Object?> get props =>
-      [jobId, jobTitle, nome, email, telefone, coverLetter];
+  List<Object?> get props => [
+    jobId,
+    jobTitle,
+    nome,
+    email,
+    telefone,
+    coverLetter,
+  ];
 }

@@ -21,10 +21,10 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     required GetConversationMessages getMessages,
     required SendConversationMessage sendMessage,
     required ChatSocketService socketService,
-  })  : _getMessages = getMessages,
-        _sendMessage = sendMessage,
-        _socketService = socketService,
-        super(const ChatInitial()) {
+  }) : _getMessages = getMessages,
+       _sendMessage = sendMessage,
+       _socketService = socketService,
+       super(const ChatInitial()) {
     on<ChatMessagesLoadRequested>(_onLoad);
     on<ChatMessageSendRequested>(_onSend);
     on<ChatMessageReceived>(_onReceived);
@@ -35,7 +35,9 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   }
 
   Future<void> _onLoad(
-      ChatMessagesLoadRequested event, Emitter<ChatState> emit) async {
+    ChatMessagesLoadRequested event,
+    Emitter<ChatState> emit,
+  ) async {
     emit(const ChatLoading());
     await _socketService.connect();
     _socketService.joinCandidatura(event.candidaturaId);
@@ -49,9 +51,13 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   }
 
   Future<void> _onSend(
-      ChatMessageSendRequested event, Emitter<ChatState> emit) async {
+    ChatMessageSendRequested event,
+    Emitter<ChatState> emit,
+  ) async {
     final current = state;
-    final existing = current is ChatLoaded ? current.messages : const <Message>[];
+    final existing = current is ChatLoaded
+        ? current.messages
+        : const <Message>[];
     if (current is ChatLoaded) {
       emit(ChatLoaded(current.messages, sending: true));
     }
@@ -69,11 +75,18 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   }
 
   Future<void> _onReceived(
-      ChatMessageReceived event, Emitter<ChatState> emit) async {
+    ChatMessageReceived event,
+    Emitter<ChatState> emit,
+  ) async {
     final current = state;
     if (current is! ChatLoaded) return;
     if (current.messages.any((m) => m.id == event.message.id)) return;
-    emit(ChatLoaded([...current.messages, event.message], sending: current.sending));
+    emit(
+      ChatLoaded([
+        ...current.messages,
+        event.message,
+      ], sending: current.sending),
+    );
   }
 
   @override

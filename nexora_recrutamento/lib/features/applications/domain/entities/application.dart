@@ -5,21 +5,31 @@ enum ApplicationStatus { received, inReview, interview, approved, rejected }
 extension ApplicationStatusLabel on ApplicationStatus {
   String get pt {
     switch (this) {
-      case ApplicationStatus.received:  return 'Recebida';
-      case ApplicationStatus.inReview:  return 'Em Análise';
-      case ApplicationStatus.interview: return 'Entrevista';
-      case ApplicationStatus.approved:  return 'Aprovada';
-      case ApplicationStatus.rejected:  return 'Não Seleccionada';
+      case ApplicationStatus.received:
+        return 'Recebida';
+      case ApplicationStatus.inReview:
+        return 'Em Análise';
+      case ApplicationStatus.interview:
+        return 'Entrevista';
+      case ApplicationStatus.approved:
+        return 'Aprovada';
+      case ApplicationStatus.rejected:
+        return 'Não Seleccionada';
     }
   }
 
   String get en {
     switch (this) {
-      case ApplicationStatus.received:  return 'Received';
-      case ApplicationStatus.inReview:  return 'In Review';
-      case ApplicationStatus.interview: return 'Interview';
-      case ApplicationStatus.approved:  return 'Approved';
-      case ApplicationStatus.rejected:  return 'Rejected';
+      case ApplicationStatus.received:
+        return 'Received';
+      case ApplicationStatus.inReview:
+        return 'In Review';
+      case ApplicationStatus.interview:
+        return 'Interview';
+      case ApplicationStatus.approved:
+        return 'Approved';
+      case ApplicationStatus.rejected:
+        return 'Rejected';
     }
   }
 
@@ -30,15 +40,20 @@ extension ApplicationStatusLabel on ApplicationStatus {
     switch (s.toLowerCase()) {
       case 'em_analise':
       case 'in_review':
-      case 'in review':  return ApplicationStatus.inReview;
+      case 'in review':
+        return ApplicationStatus.inReview;
       case 'entrevista':
-      case 'interview':  return ApplicationStatus.interview;
+      case 'interview':
+        return ApplicationStatus.interview;
       case 'aprovada':
       case 'approved':
-      case 'offer':      return ApplicationStatus.approved;
+      case 'offer':
+        return ApplicationStatus.approved;
       case 'rejeitada':
-      case 'rejected':   return ApplicationStatus.rejected;
-      default:           return ApplicationStatus.received;
+      case 'rejected':
+        return ApplicationStatus.rejected;
+      default:
+        return ApplicationStatus.received;
     }
   }
 }

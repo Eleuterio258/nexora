@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../l10n/strings.dart';
 import '../widgets/nexora_logo.dart';
+import '../widgets/app_button.dart';
+import '../widgets/app_feedback.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -27,8 +29,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(
         backgroundColor: kPrimary,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+        leading: AppIconButton(
+          icon: Icons.arrow_back,
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          inverse: true,
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -167,54 +171,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  void _confirmLogout(BuildContext context) {
+  Future<void> _confirmLogout(BuildContext context) async {
     final strings = AppStrings.of(context);
 
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text(
-          strings.settingsLogout,
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
-        content: Text(
-          strings.settingsLogoutConfirm,
-          style: const TextStyle(color: Color(0xFF4A5568)),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              strings.settingsCancel,
-              style: const TextStyle(color: Color(0xFF9AA5B1)),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              context.read<AuthBloc>().add(const AuthLogoutRequested());
-              Navigator.of(context).pushNamedAndRemoveUntil(
-                '/login',
-                (route) => false,
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFE53935),
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            child: Text(
-              strings.settingsLogout,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-          ),
-        ],
-      ),
+    final confirmed = await AppConfirmDialog.show(
+      context,
+      title: strings.settingsLogout,
+      message: strings.settingsLogoutConfirm,
+      confirmLabel: strings.settingsLogout,
+      cancelLabel: strings.settingsCancel,
+      destructive: true,
     );
+    if (!confirmed || !context.mounted) return;
+    context.read<AuthBloc>().add(const AuthLogoutRequested());
+    Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
   }
 }
 
@@ -262,7 +232,7 @@ class _ToggleTile extends StatelessWidget {
             color: Color(0x07000000),
             blurRadius: 8,
             offset: Offset(0, 2),
-          )
+          ),
         ],
       ),
       child: Padding(
@@ -286,10 +256,7 @@ class _ToggleTile extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: TextStyle(
-                      color: Colors.grey.shade500,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
                   ),
                 ],
               ),
@@ -335,7 +302,7 @@ class _ActionTile extends StatelessWidget {
               color: Color(0x07000000),
               blurRadius: 8,
               offset: Offset(0, 2),
-            )
+            ),
           ],
         ),
         child: Row(
@@ -355,10 +322,7 @@ class _ActionTile extends StatelessWidget {
             if (trailing != null) ...[
               Text(
                 trailing!,
-                style: TextStyle(
-                  color: Colors.grey.shade400,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
               ),
               const SizedBox(width: 4),
             ],

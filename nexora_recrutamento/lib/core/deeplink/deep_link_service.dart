@@ -39,15 +39,12 @@ class DeepLinkService {
     if (id == null) return;
 
     final result = await getJobById(GetJobByIdParams(id));
-    result.fold(
-      (_) => null,
-      (job) {
-        final navigator = appNavigatorKey.currentState;
-        if (navigator == null) return;
-        navigator.push(
-          MaterialPageRoute(builder: (_) => JobDetailsScreen(job: job)),
-        );
-      },
-    );
+    result.fold((_) => null, (job) {
+      final navigator = appNavigatorKey.currentState;
+      if (navigator == null) return;
+      navigator.push(
+        MaterialPageRoute(builder: (_) => JobDetailsScreen(job: job)),
+      );
+    });
   }
 }

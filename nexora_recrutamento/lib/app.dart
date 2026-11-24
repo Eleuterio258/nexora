@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/navigation/app_navigator.dart';
 import 'core/push/push_notification_service.dart';
+import 'core/theme/app_theme.dart';
 import 'features/applications/presentation/bloc/application_bloc.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/education/presentation/bloc/education_bloc.dart';
@@ -31,7 +32,9 @@ class NexoraApp extends StatelessWidget {
         BlocProvider<MessagesBloc>.value(value: getIt<MessagesBloc>()),
         BlocProvider<ExperienceBloc>.value(value: getIt<ExperienceBloc>()),
         BlocProvider<EducationBloc>.value(value: getIt<EducationBloc>()),
-        BlocProvider<NotificationsBloc>.value(value: getIt<NotificationsBloc>()),
+        BlocProvider<NotificationsBloc>.value(
+          value: getIt<NotificationsBloc>(),
+        ),
       ],
       child: BlocListener<AuthBloc, AuthState>(
         // Regista o token FCM assim que há sessão de candidato válida — quer
@@ -46,12 +49,7 @@ class NexoraApp extends StatelessWidget {
           navigatorKey: appNavigatorKey,
           title: 'Nexora Rec',
           debugShowCheckedModeBanner: false,
-          theme: ThemeData(
-            useMaterial3: true,
-            colorScheme:
-                ColorScheme.fromSeed(seedColor: const Color(0xFF2CB87A)),
-            fontFamily: 'Roboto',
-          ),
+          theme: AppTheme.light,
           locale: const Locale('pt'),
           supportedLocales: const [Locale('pt'), Locale('en')],
           localizationsDelegates: const [

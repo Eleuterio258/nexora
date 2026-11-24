@@ -38,6 +38,12 @@ class SubmitApplicationParams extends Equatable {
   });
 
   @override
-  List<Object?> get props =>
-      [jobId, jobTitle, nome, email, telefone, coverLetter];
+  List<Object?> get props => [
+    jobId,
+    jobTitle,
+    nome,
+    email,
+    telefone,
+    coverLetter,
+  ];
 }

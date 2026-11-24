@@ -8,10 +8,7 @@ class UpdateExperienceParams {
   final int id;
   final ExperienceModel experience;
 
-  const UpdateExperienceParams({
-    required this.id,
-    required this.experience,
-  });
+  const UpdateExperienceParams({required this.id, required this.experience});
 }
 
 class UpdateExperience implements UseCase<Unit, UpdateExperienceParams> {

@@ -21,11 +21,11 @@ class ExperienceBloc extends Bloc<ExperienceEvent, ExperienceState> {
     required CreateExperience createExperience,
     required UpdateExperience updateExperience,
     required DeleteExperience deleteExperience,
-  })  : _getExperiences = getExperiences,
-        _createExperience = createExperience,
-        _updateExperience = updateExperience,
-        _deleteExperience = deleteExperience,
-        super(const ExperienceInitial()) {
+  }) : _getExperiences = getExperiences,
+       _createExperience = createExperience,
+       _updateExperience = updateExperience,
+       _deleteExperience = deleteExperience,
+       super(const ExperienceInitial()) {
     on<ExperiencesLoadRequested>(_onLoad);
     on<ExperienceCreated>(_onCreate);
     on<ExperienceUpdated>(_onUpdate);
@@ -83,9 +83,6 @@ class ExperienceBloc extends Bloc<ExperienceEvent, ExperienceState> {
     }
 
     final result = await _deleteExperience(event.id);
-    result.fold(
-      (failure) => emit(ExperienceFailure(failure.message)),
-      (_) {},
-    );
+    result.fold((failure) => emit(ExperienceFailure(failure.message)), (_) {});
   }
 }

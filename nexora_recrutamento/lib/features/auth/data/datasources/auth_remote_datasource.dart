@@ -31,7 +31,11 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           json['candidato'] as Map<String, dynamic>? ??
           json['user'] as Map<String, dynamic>? ??
           json;
-      return UserModel.fromJson(userJson, token: token, refreshToken: refreshToken);
+      return UserModel.fromJson(
+        userJson,
+        token: token,
+        refreshToken: refreshToken,
+      );
     } on RestClientException catch (e) {
       mapRestException(e);
     }

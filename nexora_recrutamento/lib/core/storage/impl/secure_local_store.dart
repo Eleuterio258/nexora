@@ -6,9 +6,8 @@ import '../local_store.dart';
 class SecureLocalStore implements LocalStore {
   final FlutterSecureStorage _storage;
 
-  const SecureLocalStore([
-    FlutterSecureStorage? storage,
-  ]) : _storage = storage ?? const FlutterSecureStorage();
+  const SecureLocalStore([FlutterSecureStorage? storage])
+    : _storage = storage ?? const FlutterSecureStorage();
 
   @override
   Future<void> write(String key, String value) =>

@@ -15,15 +15,17 @@ class ApplicationBloc extends Bloc<ApplicationEvent, ApplicationState> {
   ApplicationBloc({
     required GetApplications getApplications,
     required SubmitApplication submitApplication,
-  })  : _getApplications = getApplications,
-        _submitApplication = submitApplication,
-        super(const ApplicationInitial()) {
+  }) : _getApplications = getApplications,
+       _submitApplication = submitApplication,
+       super(const ApplicationInitial()) {
     on<ApplicationsLoadRequested>(_onLoad);
     on<ApplicationSubmitRequested>(_onSubmit);
   }
 
   Future<void> _onLoad(
-      ApplicationsLoadRequested event, Emitter<ApplicationState> emit) async {
+    ApplicationsLoadRequested event,
+    Emitter<ApplicationState> emit,
+  ) async {
     emit(const ApplicationLoading());
     final result = await _getApplications(const NoParams());
     result.fold(
@@ -33,7 +35,9 @@ class ApplicationBloc extends Bloc<ApplicationEvent, ApplicationState> {
   }
 
   Future<void> _onSubmit(
-      ApplicationSubmitRequested event, Emitter<ApplicationState> emit) async {
+    ApplicationSubmitRequested event,
+    Emitter<ApplicationState> emit,
+  ) async {
     emit(const ApplicationLoading());
     final result = await _submitApplication(
       SubmitApplicationParams(

@@ -21,7 +21,9 @@ class MessageModel extends Message {
       // O backend marca as mensagens do próprio candidato com autor='candidato'
       // (ver autorCandidato em candidato_mensagens.go); qualquer outro autor
       // (recrutador, 'sistema', 'admin') é tratado como do lado do recrutador.
-      sender: autor == 'candidato' ? MessageSender.candidato : MessageSender.recrutador,
+      sender: autor == 'candidato'
+          ? MessageSender.candidato
+          : MessageSender.recrutador,
     );
   }
 }

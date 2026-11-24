@@ -15,7 +15,9 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
     bool onlyUnread = false,
   }) async {
     try {
-      final notifications = await remote.getNotifications(onlyUnread: onlyUnread);
+      final notifications = await remote.getNotifications(
+        onlyUnread: onlyUnread,
+      );
       return Right(notifications);
     } on AuthException catch (e) {
       return Left(AuthFailure(e.message));

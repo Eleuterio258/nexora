@@ -21,11 +21,11 @@ class EducationBloc extends Bloc<EducationEvent, EducationState> {
     required CreateEducation createEducation,
     required UpdateEducation updateEducation,
     required DeleteEducation deleteEducation,
-  })  : _getEducations = getEducations,
-        _createEducation = createEducation,
-        _updateEducation = updateEducation,
-        _deleteEducation = deleteEducation,
-        super(const EducationInitial()) {
+  }) : _getEducations = getEducations,
+       _createEducation = createEducation,
+       _updateEducation = updateEducation,
+       _deleteEducation = deleteEducation,
+       super(const EducationInitial()) {
     on<EducationsLoadRequested>(_onLoad);
     on<EducationCreated>(_onCreate);
     on<EducationUpdated>(_onUpdate);
@@ -83,9 +83,6 @@ class EducationBloc extends Bloc<EducationEvent, EducationState> {
     }
 
     final result = await _deleteEducation(event.id);
-    result.fold(
-      (failure) => emit(EducationFailure(failure.message)),
-      (_) {},
-    );
+    result.fold((failure) => emit(EducationFailure(failure.message)), (_) {});
   }
 }

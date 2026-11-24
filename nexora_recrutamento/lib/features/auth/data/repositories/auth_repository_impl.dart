@@ -29,7 +29,10 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Either<Failure, User>> register(
-      String nome, String email, String password) async {
+    String nome,
+    String email,
+    String password,
+  ) async {
     try {
       final user = await remote.register(nome, email, password);
       await local.cacheUser(user);

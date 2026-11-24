@@ -6,6 +6,8 @@ import '../features/jobs/presentation/bloc/job_bloc.dart';
 import '../widgets/nexora_logo.dart';
 import 'job_details_screen.dart';
 import 'notifications_screen.dart';
+import '../widgets/app_feedback.dart';
+import '../widgets/app_search_field.dart';
 
 // JobBloc é fornecido globalmente em app.dart (MultiBlocProvider) — o
 // carregamento inicial é despoletado em main_screen.dart.
@@ -123,36 +125,10 @@ class _JobsViewState extends State<_JobsView> {
             // Search bar
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Container(
-                height: 50,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE0E0E0)),
-                ),
-                child: Row(
-                  children: [
-                    const SizedBox(width: 14),
-                    Icon(Icons.search, color: kPrimary, size: 22),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: TextField(
-                        controller: _searchCtrl,
-                        onChanged: (v) => setState(() => _query = v.trim()),
-                        decoration: InputDecoration(
-                          hintText: 'Pesquisar vagas ou localização',
-                          hintStyle: TextStyle(
-                            color: Colors.grey.shade400,
-                            fontSize: 14,
-                          ),
-                          border: InputBorder.none,
-                          isDense: true,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                  ],
-                ),
+              child: AppSearchField(
+                hint: 'Pesquisar vagas ou localização',
+                controller: _searchCtrl,
+                onChanged: (v) => setState(() => _query = v.trim()),
               ),
             ),
             const SizedBox(height: 16),
@@ -161,18 +137,20 @@ class _JobsViewState extends State<_JobsView> {
               child: BlocBuilder<JobBloc, JobState>(
                 builder: (context, state) {
                   if (state is JobLoading || state is JobInitial) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const AppSkeletonList();
                   }
                   if (state is JobFailureState) {
-                    return Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 32),
-                        child: Text(
-                          state.message,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.grey.shade600),
-                        ),
-                      ),
+                    return AppStateView.error(
+                      message: state.message,
+                      onAction: () {
+                        final authState = context.read<AuthBloc>().state;
+                        final tenantId = authState is AuthAuthenticated
+                            ? authState.user.tenantId
+                            : null;
+                        context.read<JobBloc>().add(
+                          JobsLoadRequested(tenantId: tenantId),
+                        );
+                      },
                     );
                   }
                   final jobs = state is JobsLoaded ? state.jobs : <Job>[];
@@ -234,48 +212,35 @@ class _JobsViewState extends State<_JobsView> {
                       const SizedBox(height: 16),
                       Expanded(
                         child: filtered.isEmpty
-                            ? Center(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      jobs.isEmpty
-                                          ? 'Nenhuma vaga encontrada.'
-                                          : 'Nenhuma vaga corresponde ao filtro.',
-                                      style: TextStyle(
-                                        color: Colors.grey.shade600,
-                                      ),
-                                    ),
-                                    if (jobs.isEmpty) ...[
-                                      const SizedBox(height: 12),
-                                      TextButton.icon(
-                                        onPressed: () {
-                                          final authState = context
-                                              .read<AuthBloc>()
-                                              .state;
-                                          final tenantId =
-                                              authState is AuthAuthenticated
-                                              ? authState.user.tenantId
-                                              : null;
-                                          context.read<JobBloc>().add(
-                                            JobsLoadRequested(
-                                              tenantId: tenantId,
-                                            ),
-                                          );
-                                        },
-                                        icon: const Icon(
-                                          Icons.refresh,
-                                          color: kPrimary,
-                                        ),
-                                        label: const Text(
-                                          'Tentar novamente',
-                                          style: TextStyle(color: kPrimary),
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              )
+                            ? (jobs.isEmpty
+                                  ? AppStateView(
+                                      kind: AppStateKind.empty,
+                                      icon: Icons.work_outline,
+                                      title: 'Nenhuma vaga encontrada',
+                                      message:
+                                          'Ainda não há vagas publicadas. Volte mais tarde.',
+                                      actionLabel: 'Tentar novamente',
+                                      actionIcon: Icons.refresh,
+                                      onAction: () {
+                                        final authState = context
+                                            .read<AuthBloc>()
+                                            .state;
+                                        final tenantId =
+                                            authState is AuthAuthenticated
+                                            ? authState.user.tenantId
+                                            : null;
+                                        context.read<JobBloc>().add(
+                                          JobsLoadRequested(tenantId: tenantId),
+                                        );
+                                      },
+                                    )
+                                  : const AppStateView(
+                                      kind: AppStateKind.empty,
+                                      icon: Icons.search_off,
+                                      title: 'Sem resultados',
+                                      message:
+                                          'Nenhuma vaga corresponde ao filtro.',
+                                    ))
                             : RefreshIndicator(
                                 onRefresh: () async {
                                   context.read<JobBloc>().add(

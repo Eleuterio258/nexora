@@ -4,6 +4,9 @@ import '../features/education/data/models/education_model.dart';
 import '../features/education/presentation/bloc/education_bloc.dart';
 import '../l10n/strings.dart';
 import '../widgets/nexora_logo.dart';
+import '../widgets/app_button.dart';
+import '../widgets/app_feedback.dart';
+import '../widgets/app_text_field.dart';
 
 class EducationScreen extends StatefulWidget {
   const EducationScreen({super.key});
@@ -28,8 +31,10 @@ class _EducationScreenState extends State<EducationScreen> {
       appBar: AppBar(
         backgroundColor: kPrimary,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+        leading: AppIconButton(
+          icon: Icons.arrow_back,
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          inverse: true,
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -41,8 +46,10 @@ class _EducationScreenState extends State<EducationScreen> {
           ),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.add, color: Colors.white, size: 26),
+          AppIconButton(
+            icon: Icons.add,
+            tooltip: strings.educationAdd,
+            inverse: true,
             onPressed: () => _showAddSheet(context),
           ),
         ],
@@ -50,7 +57,7 @@ class _EducationScreenState extends State<EducationScreen> {
       body: BlocBuilder<EducationBloc, EducationState>(
         builder: (context, state) {
           if (state is EducationLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const AppSkeletonList();
           }
 
           final educations = state is EducationsLoaded
@@ -58,11 +65,14 @@ class _EducationScreenState extends State<EducationScreen> {
               : <EducationModel>[];
 
           if (educations.isEmpty) {
-            return _EmptyState(
+            return AppStateView(
+              kind: AppStateKind.empty,
               icon: Icons.school_outlined,
-              label: strings.educationEmptyTitle,
-              sub: strings.educationEmptySub,
-              onAdd: () => _showAddSheet(context),
+              title: strings.educationEmptyTitle,
+              message: strings.educationEmptySub,
+              actionLabel: strings.educationEmptyAdd,
+              actionIcon: Icons.add,
+              onAction: () => _showAddSheet(context),
             );
           }
 
@@ -72,9 +82,9 @@ class _EducationScreenState extends State<EducationScreen> {
             separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (context, i) => _EduCard(
               edu: educations[i],
-              onDelete: () => context
-                  .read<EducationBloc>()
-                  .add(EducationDeleted(educations[i].id)),
+              onDelete: () => context.read<EducationBloc>().add(
+                EducationDeleted(educations[i].id),
+              ),
             ),
           );
         },
@@ -123,7 +133,7 @@ class _EduCard extends StatelessWidget {
               color: Color(0x07000000),
               blurRadius: 8,
               offset: Offset(0, 2),
-            )
+            ),
           ],
         ),
         child: Padding(
@@ -220,11 +230,7 @@ class _EduCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const Icon(
-                      Icons.grade_outlined,
-                      size: 13,
-                      color: kPrimary,
-                    ),
+                    const Icon(Icons.grade_outlined, size: 13, color: kPrimary),
                     const SizedBox(width: 5),
                     Text(
                       edu.nota!,
@@ -253,6 +259,7 @@ class _AddEduScreen extends StatefulWidget {
 }
 
 class _AddEduScreenState extends State<_AddEduScreen> {
+  final _formKey = GlobalKey<FormState>();
   final _cursoCtrl = TextEditingController();
   final _instituicaoCtrl = TextEditingController();
   final _localCtrl = TextEditingController();
@@ -280,8 +287,10 @@ class _AddEduScreenState extends State<_AddEduScreen> {
       appBar: AppBar(
         backgroundColor: kPrimary,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+        leading: AppIconButton(
+          icon: Icons.arrow_back,
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          inverse: true,
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -295,91 +304,105 @@ class _AddEduScreenState extends State<_AddEduScreen> {
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _SheetField(
-              label: strings.educationDegree,
-              icon: Icons.school_outlined,
-              controller: _cursoCtrl,
-            ),
-            const SizedBox(height: 12),
-            _SheetField(
-              label: strings.educationInstitution,
-              icon: Icons.account_balance_outlined,
-              controller: _instituicaoCtrl,
-            ),
-            const SizedBox(height: 12),
-            _SheetField(
-              label: strings.educationLocation,
-              icon: Icons.location_on_outlined,
-              controller: _localCtrl,
-            ),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(
-                child: _SheetField(
-                  label: strings.educationStartYear,
-                  icon: Icons.calendar_today_outlined,
-                  controller: _anoInicioCtrl,
-                  keyboard: TextInputType.number,
-                ),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SheetField(
+                label: strings.educationDegree,
+                icon: Icons.school_outlined,
+                controller: _cursoCtrl,
+                required: true,
+                validator: (v) =>
+                    (v ?? '').trim().isEmpty ? 'Indica o curso.' : null,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _SheetField(
-                  label: strings.educationEndYear,
-                  icon: Icons.calendar_today_outlined,
-                  controller: _anoFimCtrl,
-                  keyboard: TextInputType.number,
-                ),
+              const SizedBox(height: 12),
+              _SheetField(
+                label: strings.educationInstitution,
+                icon: Icons.account_balance_outlined,
+                controller: _instituicaoCtrl,
+                required: true,
+                validator: (v) =>
+                    (v ?? '').trim().isEmpty ? 'Indica a instituição.' : null,
               ),
-            ]),
-            const SizedBox(height: 12),
-            _SheetField(
-              label: strings.educationGrade,
-              icon: Icons.grade_outlined,
-              controller: _notaCtrl,
-            ),
-            const SizedBox(height: 32),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton(
-                onPressed: _save,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: kPrimary,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+              const SizedBox(height: 12),
+              _SheetField(
+                label: strings.educationLocation,
+                icon: Icons.location_on_outlined,
+                controller: _localCtrl,
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _SheetField(
+                      label: strings.educationStartYear,
+                      icon: Icons.calendar_today_outlined,
+                      controller: _anoInicioCtrl,
+                      keyboard: TextInputType.number,
+                      validator: _validateYear,
+                    ),
                   ),
-                ),
-                child: Text(
-                  strings.educationAdd,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _SheetField(
+                      label: strings.educationEndYear,
+                      icon: Icons.calendar_today_outlined,
+                      controller: _anoFimCtrl,
+                      keyboard: TextInputType.number,
+                      validator: (v) {
+                        final base = _validateYear(v);
+                        if (base != null) return base;
+                        final ini = int.tryParse(_anoInicioCtrl.text.trim());
+                        final fim = int.tryParse((v ?? '').trim());
+                        if (ini != null && fim != null && fim < ini) {
+                          return 'Anterior ao ano de início.';
+                        }
+                        return null;
+                      },
+                    ),
                   ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              _SheetField(
+                label: strings.educationGrade,
+                icon: Icons.grade_outlined,
+                controller: _notaCtrl,
+              ),
+              const SizedBox(height: 32),
+              SizedBox(
+                width: double.infinity,
+                child: AppButton.primary(
+                  label: strings.educationAdd,
+                  onPressed: _save,
+                  expand: true,
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
+  /// Ano opcional; se preenchido, 4 digitos e plausivel.
+  String? _validateYear(String? v) {
+    final text = (v ?? '').trim();
+    if (text.isEmpty) return null;
+    final year = int.tryParse(text);
+    if (text.length != 4 || year == null || year < 1950 || year > 2100) {
+      return 'Ano inválido (ex.: 2021).';
+    }
+    return null;
+  }
+
   void _save() {
+    // Erros aparecem junto de cada campo (nao num toast que desaparece).
+    if (!_formKey.currentState!.validate()) return;
     final curso = _cursoCtrl.text.trim();
     final instituicao = _instituicaoCtrl.text.trim();
-
-    if (curso.isEmpty || instituicao.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Curso e instituição são obrigatórios')),
-      );
-      return;
-    }
 
     final anoInicioText = _anoInicioCtrl.text.trim();
     final anoFimText = _anoFimCtrl.text.trim();
@@ -412,110 +435,25 @@ class _SheetField extends StatelessWidget {
     required this.icon,
     required this.controller,
     this.keyboard = TextInputType.text,
+    this.required = false,
+    this.validator,
   });
 
+  final bool required;
+  final FormFieldValidator<String>? validator;
+
+  // Delega no AppTextField (etiqueta fixa, 44px, estados). O [icon] deixou
+  // de ser desenhado: icones so com funcao (regras de campos).
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE8E8E8)),
-      ),
-      child: TextField(
-        controller: controller,
-        keyboardType: keyboard,
-        decoration: InputDecoration(
-          labelText: label,
-          labelStyle: const TextStyle(
-            color: Color(0xFF9AA5B1),
-            fontSize: 13,
-          ),
-          prefixIcon: Icon(icon, color: kPrimary, size: 18),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 12,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String sub;
-  final VoidCallback onAdd;
-
-  const _EmptyState({
-    required this.icon,
-    required this.label,
-    required this.sub,
-    required this.onAdd,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppStrings.of(context);
-
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              color: const Color(0xFFE8F8F0),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Icon(icon, color: kPrimary, size: 36),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            label,
-            style: const TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 16,
-              color: Color(0xFF1A2E2A),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            sub,
-            style: const TextStyle(
-              color: Color(0xFF9AA5B1),
-              fontSize: 13,
-            ),
-          ),
-          const SizedBox(height: 24),
-          ElevatedButton.icon(
-            onPressed: onAdd,
-            icon: const Icon(Icons.add, size: 18),
-            label: Text(
-              strings.educationEmptyAdd,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: kPrimary,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 28,
-                vertical: 14,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-          ),
-        ],
-      ),
+    return AppTextField(
+      label: label,
+      controller: controller,
+      required: required,
+      validator: validator,
+      type: keyboard == TextInputType.number
+          ? AppFieldType.number
+          : AppFieldType.text,
     );
   }
 }

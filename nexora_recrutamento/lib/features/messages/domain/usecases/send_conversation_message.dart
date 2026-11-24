@@ -11,9 +11,7 @@ class SendConversationMessage
   const SendConversationMessage(this.repository);
 
   @override
-  Future<Either<Failure, Message>> call(
-    SendConversationMessageParams params,
-  ) =>
+  Future<Either<Failure, Message>> call(SendConversationMessageParams params) =>
       repository.sendMessage(
         candidaturaId: params.candidaturaId,
         content: params.content,

@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "restore": {
+    "D:\\projecto\\e-258tech\\2026\\factPro\\NexoraErp\\src\\NexoraErp.Application\\NexoraErp.Application.csproj": {}
+  },
+  "projects": {
+    "D:\\projecto\\e-258tech\\2026\\factPro\\NexoraErp\\src\\NexoraErp.Application\\NexoraErp.Application.csproj": {
+      "restore": {
+        "projectUniqueName": "D:\\projecto\\e-258tech\\2026\\factPro\\NexoraErp\\src\\NexoraErp.Application\\NexoraErp.Application.csproj",
+        "projectPath": "D:\\projecto\\e-258tech\\2026\\factPro\\NexoraErp\\src\\NexoraErp.Application\\NexoraErp.Application.csproj",
+        "packagesPath": "",
+        "outputPath": "D:\\projecto\\e-258tech\\2026\\factPro\\NexoraErp\\src\\NexoraErp.Application\\obj\\",
+        "projectStyle": "PackageReference",
+        "UsingMicrosoftNETSdk": false
+      }
+    }
+  }
+}

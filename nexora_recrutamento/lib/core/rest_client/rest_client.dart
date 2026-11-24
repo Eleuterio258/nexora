@@ -1,4 +1,3 @@
- 
 import 'rest_client_response.dart';
 
 abstract class RestClient {

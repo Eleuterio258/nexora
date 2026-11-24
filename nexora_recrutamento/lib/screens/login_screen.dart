@@ -1,10 +1,25 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../core/constants/app_assets.dart';
 import '../core/constants/app_colors.dart';
+import '../core/theme/app_spacing.dart';
+import '../core/theme/app_typography.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../l10n/strings.dart';
-import '../widgets/nexora_logo.dart';
+import '../widgets/app_feedback.dart';
+import '../widgets/app_text_field.dart';
+import '../widgets/app_button.dart';
 
+/// Login da Nexora ERP.
+///
+/// Utilizador: funcionario/gestor de uma empresa cliente, com credenciais
+/// criadas pelo administrador. Tarefa unica: entrar depressa e sem duvidas.
+/// O ecra tem so marca, dois campos, uma accao principal e o feedback
+/// necessario (validacao por campo, erro do servidor/offline, carregamento).
+///
+/// Botoes e campos herdam o estilo de [AppTheme]; aqui so ha layout.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -13,64 +28,46 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _emailCtrl = TextEditingController(text: "ana.machava@teste.com");
-  final _passwordCtrl = TextEditingController(text: "1234567890");
-  bool _passwordVisible = false;
+  // Credenciais de teste so em debug; nunca chegam a um build de release.
+  final _emailCtrl = TextEditingController(
+    text: kDebugMode ? 'ana.machava@teste.com' : null,
+  );
+  final _passwordCtrl = TextEditingController(
+    text: kDebugMode ? '1234567890' : null,
+  );
+  final _formKey = GlobalKey<FormState>();
+  final _passwordFocus = FocusNode();
+
+  bool _showForgotInfo = false;
+
+  /// Erro devolvido pelo servidor (credenciais erradas, sem rede, ...).
+  /// Mostrado no proprio formulario, nao num SnackBar que desaparece.
+  String? _serverError;
+
+  static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   @override
   void dispose() {
     _emailCtrl.dispose();
     _passwordCtrl.dispose();
+    _passwordFocus.dispose();
     super.dispose();
   }
 
-  InputDecoration _floatingDecoration({
-    required String label,
-    required String hint,
-    required IconData icon,
-    Widget? suffix,
-  }) {
-    return InputDecoration(
-      labelText: label,
-      labelStyle: const TextStyle(
-        color: AppColors.primary,
-        fontSize: 14,
-        fontWeight: FontWeight.w500,
+  void _submit() {
+    FocusScope.of(context).unfocus();
+    setState(() => _serverError = null);
+    if (!_formKey.currentState!.validate()) return;
+    context.read<AuthBloc>().add(
+      AuthLoginRequested(
+        email: _emailCtrl.text.trim(),
+        password: _passwordCtrl.text,
       ),
-      floatingLabelBehavior: FloatingLabelBehavior.always,
-      hintText: hint,
-      hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 15),
-      prefixIcon: Icon(icon, color: AppColors.primary, size: 22),
-      suffixIcon: suffix,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.grey.shade300),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.grey.shade300),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
     );
   }
 
-  void _submit(BuildContext context) {
-    final email = _emailCtrl.text.trim();
-    final password = _passwordCtrl.text;
-    final s = AppStrings.of(context);
-    if (email.isEmpty || password.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(s.loginFillFields)),
-      );
-      return;
-    }
-    context.read<AuthBloc>().add(
-      AuthLoginRequested(email: email, password: password),
-    );
+  void _clearServerError() {
+    if (_serverError != null) setState(() => _serverError = null);
   }
 
   @override
@@ -80,201 +77,172 @@ class _LoginScreenState extends State<LoginScreen> {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is AuthAuthenticated) {
+          TextInput.finishAutofillContext();
           Navigator.pushReplacementNamed(context, '/home');
         } else if (state is AuthFailureState) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(state.message)));
+          setState(() => _serverError = state.message);
         }
       },
       child: Scaffold(
-        backgroundColor: Colors.white,
-        body: Stack(
-          children: [
-            const Positioned.fill(child: WaveBackground()),
-            SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 44),
-
-                    // Logo centered
-                    Center(
-                      child: Column(
-                        children: [
-                          const NexoraLogoIcon(size: 80),
-                          const SizedBox(height: 12),
-                          const Text(
-                            'Nexora',
-                            style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF1A2E2A),
-                              letterSpacing: -0.5,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Smart solutions, limitless possibilities.',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: Colors.grey.shade500,
-                            ),
-                          ),
-                        ],
-                      ),
+        body: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.screenGutter,
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppSpacing.formMaxWidth,
                     ),
-
-                    const SizedBox(height: 44),
-
-                    // Welcome
-                    Text(
-                      s.loginWelcome,
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF1A2E2A),
-                      ),
+                    child: BlocBuilder<AuthBloc, AuthState>(
+                      builder: (context, state) =>
+                          _buildForm(s, loading: state is AuthLoading),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      s.loginSubtitle,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey.shade500,
-                      ),
-                    ),
-                    const SizedBox(height: 28),
-
-                    // Email
-                    TextFormField(
-                      controller: _emailCtrl,
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: _floatingDecoration(
-                        label: s.authEmail,
-                        hint: s.loginEmailHint,
-                        icon: Icons.email_outlined,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Password
-                    TextFormField(
-                      controller: _passwordCtrl,
-                      obscureText: !_passwordVisible,
-                      decoration: _floatingDecoration(
-                        label: s.authPassword,
-                        hint: s.loginPasswordHint,
-                        icon: Icons.lock_outline,
-                        suffix: IconButton(
-                          icon: Icon(
-                            _passwordVisible
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                            color: Colors.grey.shade400,
-                            size: 22,
-                          ),
-                          onPressed: () => setState(
-                            () => _passwordVisible = !_passwordVisible,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-
-                    // Forgot password
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: () {},
-                        style: TextButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        child: Text(
-                          s.authForgotPassword,
-                          style: const TextStyle(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w500,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-
-                    // Login button
-                    BlocBuilder<AuthBloc, AuthState>(
-                      builder: (context, state) {
-                        final loading = state is AuthLoading;
-                        return SizedBox(
-                          width: double.infinity,
-                          height: 56,
-                          child: ElevatedButton(
-                            onPressed: loading ? null : () => _submit(context),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                            ),
-                            child: loading
-                                ? const SizedBox(
-                                    width: 22,
-                                    height: 22,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2.4,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : Text(
-                                    s.authLogin,
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 28),
-
-                    // Sign up link
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          s.authNoAccount,
-                          style: TextStyle(
-                            color: Colors.grey.shade600,
-                            fontSize: 14,
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () =>
-                              Navigator.pushNamed(context, '/register'),
-                          child: Text(
-                            s.authRegister,
-                            style: const TextStyle(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 32),
-                  ],
+                  ),
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildForm(AppStrings s, {required bool loading}) {
+    return Form(
+      key: _formKey,
+      child: AutofillGroup(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: AppSpacing.s32),
+
+            // ── Marca ──────────────────────────────────────────────────
+            // PNG quadrado com muita margem: o recorte mostra so a faixa
+            // do icone + "Nexora ERP".
+            Center(
+              child: ClipRect(
+                child: Align(
+                  heightFactor: 0.3,
+                  child: Image.asset(
+                    AppAssets.nexoraLogo,
+                    width: 160,
+                    fit: BoxFit.contain,
+                    semanticLabel: 'Nexora ERP',
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.s40),
+
+            // ── Cabecalho ──────────────────────────────────────────────
+            Semantics(
+              header: true,
+              child: Text(
+                s.loginWelcome,
+                textAlign: TextAlign.center,
+                style: AppTypography.headline,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.s8),
+            Text(
+              s.loginSubtitle,
+              textAlign: TextAlign.center,
+              style: AppTypography.body.copyWith(color: AppColors.textGray),
+            ),
+            const SizedBox(height: AppSpacing.s32),
+
+            // ── Erro do servidor / offline ─────────────────────────────
+            if (_serverError != null) ...[
+              AppInlineAlert(
+                type: AppFeedbackType.error,
+                message: _serverError!,
+              ),
+              const SizedBox(height: AppSpacing.s24),
+            ],
+
+            // ── E-mail ─────────────────────────────────────────────────
+            AppTextField(
+              label: s.authEmail,
+              controller: _emailCtrl,
+              type: AppFieldType.email,
+              hint: s.loginEmailHint,
+              enabled: !loading,
+              textInputAction: TextInputAction.next,
+              autofillHints: const [AutofillHints.email],
+              onChanged: (_) => _clearServerError(),
+              onSubmitted: (_) => _passwordFocus.requestFocus(),
+              validator: (v) {
+                final value = v?.trim() ?? '';
+                if (value.isEmpty) return s.loginEmailRequired;
+                if (!_emailPattern.hasMatch(value)) return s.loginEmailInvalid;
+                return null;
+              },
+            ),
+            const SizedBox(height: AppSpacing.s16),
+
+            // ── Palavra-passe ──────────────────────────────────────────
+            // A recuperacao fica na linha da etiqueta do campo a que se
+            // refere, em vez de um link solto no formulario.
+            AppTextField(
+              label: s.authPassword,
+              controller: _passwordCtrl,
+              focusNode: _passwordFocus,
+              type: AppFieldType.password,
+              hint: s.loginPasswordHint,
+              enabled: !loading,
+              textInputAction: TextInputAction.done,
+              autofillHints: const [AutofillHints.password],
+              onChanged: (_) => _clearServerError(),
+              onSubmitted: (_) => _submit(),
+              validator: (v) =>
+                  (v == null || v.isEmpty) ? s.loginPasswordRequired : null,
+              labelTrailing: TextButton(
+                onPressed: () =>
+                    setState(() => _showForgotInfo = !_showForgotInfo),
+                style: TextButton.styleFrom(
+                  // Mantem 48px de largura de toque, mas a altura encolhe
+                  // para nao afastar a etiqueta do campo.
+                  minimumSize: const Size(AppSpacing.s48, AppSpacing.s24),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s8,
+                  ),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  textStyle: AppTypography.label,
+                ),
+                child: Text(s.loginForgotShort),
+              ),
+            ),
+            if (_showForgotInfo) ...[
+              const SizedBox(height: AppSpacing.s16),
+              AppInlineAlert(
+                type: AppFeedbackType.info,
+                message: s.loginForgotInfo,
+              ),
+            ],
+            const SizedBox(height: AppSpacing.s32),
+
+            // ── Accao principal ────────────────────────────────────────
+            AppButton.primary(
+              label: s.authLogin,
+              onPressed: _submit,
+              loading: loading,
+              expand: true,
+            ),
+            const SizedBox(height: AppSpacing.s24),
+
+            // Sem auto-registo: as contas sao criadas pelo administrador da
+            // empresa. So se indica a quem pedir acesso.
+            Text(
+              s.loginNoAccessInfo,
+              textAlign: TextAlign.center,
+              style: AppTypography.bodySmall,
+            ),
+            const SizedBox(height: AppSpacing.s24),
           ],
         ),
       ),

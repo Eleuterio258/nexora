@@ -7,6 +7,8 @@ import '../features/jobs/presentation/bloc/job_bloc.dart';
 import '../widgets/nexora_logo.dart';
 import 'application_detail_screen.dart';
 import 'notifications_screen.dart';
+import '../widgets/app_button.dart';
+import '../widgets/app_feedback.dart';
 
 // ApplicationBloc é fornecido globalmente em app.dart (MultiBlocProvider) —
 // o carregamento inicial é despoletado em main_screen.dart.
@@ -157,13 +159,13 @@ class _DashboardView extends StatelessWidget {
                   builder: (context, state) {
                     if (state is ApplicationLoading ||
                         state is ApplicationInitial) {
-                      return const Center(child: CircularProgressIndicator());
+                      return const AppLoadingView();
                     }
                     if (state is ApplicationFailureState) {
-                      return Center(
-                        child: Text(
-                          state.message,
-                          style: TextStyle(color: Colors.grey.shade600),
+                      return AppStateView.error(
+                        message: state.message,
+                        onAction: () => context.read<ApplicationBloc>().add(
+                          const ApplicationsLoadRequested(),
                         ),
                       );
                     }
@@ -211,8 +213,10 @@ class _DashboardView extends StatelessWidget {
                                 ),
                                 child: _AppCard(
                                   title: app.jobTitle,
-                                  description:
-                                      _descriptionFor(app, jobDescriptions),
+                                  description: _descriptionFor(
+                                    app,
+                                    jobDescriptions,
+                                  ),
                                   date: _fmt(app.appliedAt),
                                   status: app.status.pt,
                                   statusColor: _statusColor(app.status),
@@ -303,7 +307,9 @@ class _DashboardView extends StatelessWidget {
                                               ],
                                             ),
                                           ),
-                                          ElevatedButton(
+                                          AppButton.secondary(
+                                            label: 'Ver Detalhes',
+                                            size: AppButtonSize.small,
                                             onPressed: () => Navigator.push(
                                               context,
                                               MaterialPageRoute(
@@ -311,31 +317,6 @@ class _DashboardView extends StatelessWidget {
                                                     ApplicationDetailScreen(
                                                       application: latest,
                                                     ),
-                                              ),
-                                            ),
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: kPrimary,
-                                              foregroundColor: Colors.white,
-                                              elevation: 0,
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 12,
-                                                    vertical: 8,
-                                                  ),
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(8),
-                                              ),
-                                              minimumSize: Size.zero,
-                                              tapTargetSize:
-                                                  MaterialTapTargetSize
-                                                      .shrinkWrap,
-                                            ),
-                                            child: const Text(
-                                              'Ver Detalhes',
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w600,
                                               ),
                                             ),
                                           ),

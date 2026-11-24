@@ -1,5 +1,3 @@
-
-
 import 'rest_client_response.dart';
 
 class RestClientException implements Exception {
@@ -8,11 +6,12 @@ class RestClientException implements Exception {
   dynamic error;
   RestClientResponse response;
 
-  RestClientException(
-      {this.message,
-      this.statusCode,
-      required this.error,
-      required this.response});
+  RestClientException({
+    this.message,
+    this.statusCode,
+    required this.error,
+    required this.response,
+  });
 
   @override
   String toString() {

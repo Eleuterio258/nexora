@@ -35,30 +35,30 @@ class JobLocalDataSourceImpl implements JobLocalDataSource {
       _box.values.map(_fromHive).toList();
 
   JobHiveModel _toHive(JobModel job) => JobHiveModel(
-        id: job.id,
-        title: job.title,
-        company: job.company,
-        location: job.location,
-        type: job.type,
-        category: job.category,
-        description: job.description,
-        salary: job.salary,
-        logoUrl: job.logoUrl,
-        postedAt: job.postedAt,
-        isSaved: true,
-      );
+    id: job.id,
+    title: job.title,
+    company: job.company,
+    location: job.location,
+    type: job.type,
+    category: job.category,
+    description: job.description,
+    salary: job.salary,
+    logoUrl: job.logoUrl,
+    postedAt: job.postedAt,
+    isSaved: true,
+  );
 
   JobModel _fromHive(JobHiveModel h) => JobModel(
-        id: h.id,
-        title: h.title,
-        company: h.company,
-        location: h.location,
-        type: h.type,
-        category: h.category,
-        description: h.description,
-        salary: h.salary,
-        logoUrl: h.logoUrl,
-        postedAt: h.postedAt,
-        isSaved: true,
-      );
+    id: h.id,
+    title: h.title,
+    company: h.company,
+    location: h.location,
+    type: h.type,
+    category: h.category,
+    description: h.description,
+    salary: h.salary,
+    logoUrl: h.logoUrl,
+    postedAt: h.postedAt,
+    isSaved: true,
+  );
 }

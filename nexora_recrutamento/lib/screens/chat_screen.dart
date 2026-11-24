@@ -4,6 +4,8 @@ import '../features/messages/domain/entities/message.dart';
 import '../features/messages/presentation/bloc/chat_bloc.dart';
 import '../injection_container.dart';
 import '../widgets/nexora_logo.dart';
+import '../widgets/app_button.dart';
+import '../widgets/app_feedback.dart';
 
 class ChatScreen extends StatelessWidget {
   final int candidaturaId;
@@ -74,11 +76,11 @@ class _ChatViewState extends State<_ChatView> {
     final text = _ctrl.text.trim();
     if (text.isEmpty) return;
     context.read<ChatBloc>().add(
-          ChatMessageSendRequested(
-            candidaturaId: widget.candidaturaId,
-            content: text,
-          ),
-        );
+      ChatMessageSendRequested(
+        candidaturaId: widget.candidaturaId,
+        content: text,
+      ),
+    );
     _ctrl.clear();
   }
 
@@ -101,8 +103,9 @@ class _ChatViewState extends State<_ChatView> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF1A2E2A)),
+        leading: AppIconButton(
+          icon: Icons.arrow_back,
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () => Navigator.pop(context),
         ),
         titleSpacing: 0,
@@ -158,36 +161,30 @@ class _ChatViewState extends State<_ChatView> {
             child: BlocConsumer<ChatBloc, ChatState>(
               listener: (context, state) {
                 if (state is ChatFailureState) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(state.message)),
-                  );
+                  AppToast.error(context, state.message);
                 }
                 if (state is ChatLoaded) _scrollToBottom();
               },
               builder: (context, state) {
                 if (state is ChatLoading || state is ChatInitial) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const AppLoadingView();
                 }
                 if (state is ChatFailureState) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 32),
-                      child: Text(
-                        state.message,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.grey.shade600),
-                      ),
+                  return AppStateView.error(
+                    message: state.message,
+                    onAction: () => context.read<ChatBloc>().add(
+                      ChatMessagesLoadRequested(widget.candidaturaId),
                     ),
                   );
                 }
                 final messages = (state as ChatLoaded).messages;
                 if (messages.isEmpty) {
-                  return Center(
-                    child: Text(
-                      'Envie a primeira mensagem sobre a sua candidatura.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.grey.shade500),
-                    ),
+                  return const AppStateView(
+                    kind: AppStateKind.empty,
+                    icon: Icons.chat_bubble_outline,
+                    title: 'Ainda sem mensagens',
+                    message:
+                        'Envie a primeira mensagem sobre a sua candidatura.',
                   );
                 }
                 return ListView.builder(
@@ -226,11 +223,14 @@ class _ChatViewState extends State<_ChatView> {
                               decoration: InputDecoration(
                                 hintText: 'Escreva uma mensagem…',
                                 hintStyle: TextStyle(
-                                    color: Colors.grey.shade400, fontSize: 14),
+                                  color: Colors.grey.shade400,
+                                  fontSize: 14,
+                                ),
                                 border: InputBorder.none,
                                 isDense: true,
-                                contentPadding:
-                                    const EdgeInsets.symmetric(vertical: 12),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
                               ),
                             ),
                           ),
@@ -248,8 +248,11 @@ class _ChatViewState extends State<_ChatView> {
                         color: kPrimary,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.send_rounded,
-                          color: Colors.white, size: 20),
+                      child: const Icon(
+                        Icons.send_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                     ),
                   ),
                 ],
@@ -281,7 +284,8 @@ class _BubbleWidget extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         constraints: BoxConstraints(
-            maxWidth: MediaQuery.of(context).size.width * 0.72),
+          maxWidth: MediaQuery.of(context).size.width * 0.72,
+        ),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
           color: isMe ? kPrimary : Colors.white,
@@ -293,12 +297,16 @@ class _BubbleWidget extends StatelessWidget {
           ),
           boxShadow: const [
             BoxShadow(
-                color: Color(0x08000000), blurRadius: 6, offset: Offset(0, 2)),
+              color: Color(0x08000000),
+              blurRadius: 6,
+              offset: Offset(0, 2),
+            ),
           ],
         ),
         child: Column(
-          crossAxisAlignment:
-              isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          crossAxisAlignment: isMe
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.start,
           children: [
             if (!isMe)
               Padding(

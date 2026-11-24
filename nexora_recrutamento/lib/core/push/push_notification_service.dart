@@ -38,10 +38,7 @@ class PushNotificationService {
     try {
       await client.auth().post(
         '/api/public/recrutamento/candidatos/push-token',
-        data: {
-          'token': token,
-          'platform': Platform.isIOS ? 'ios' : 'android',
-        },
+        data: {'token': token, 'platform': Platform.isIOS ? 'ios' : 'android'},
       );
     } on RestClientException {
       // Falha ao registar o token não deve impedir o uso da app — o

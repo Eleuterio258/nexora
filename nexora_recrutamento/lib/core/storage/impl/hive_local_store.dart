@@ -15,8 +15,7 @@ class HiveLocalStore implements LocalStore {
   }
 
   @override
-  Future<void> write(String key, String value) async =>
-      _box.put(key, value);
+  Future<void> write(String key, String value) async => _box.put(key, value);
 
   @override
   Future<String?> read(String key) async => _box.get(key);

@@ -18,10 +18,10 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     required GetNotifications getNotifications,
     required MarkNotificationAsRead markAsRead,
     required MarkAllNotificationsAsRead markAllAsRead,
-  })  : _getNotifications = getNotifications,
-        _markAsRead = markAsRead,
-        _markAllAsRead = markAllAsRead,
-        super(const NotificationsInitial()) {
+  }) : _getNotifications = getNotifications,
+       _markAsRead = markAsRead,
+       _markAllAsRead = markAllAsRead,
+       super(const NotificationsInitial()) {
     on<NotificationsLoadRequested>(_onLoad);
     on<NotificationMarkedAsRead>(_onMarkAsRead);
     on<AllNotificationsMarkedAsRead>(_onMarkAllAsRead);

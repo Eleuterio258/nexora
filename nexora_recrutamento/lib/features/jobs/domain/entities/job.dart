@@ -5,8 +5,8 @@ class Job extends Equatable {
   final String title;
   final String company;
   final String location;
-  final String type;       // regime: Presencial, Híbrido, Remoto...
-  final String category;   // área da vaga
+  final String type; // regime: Presencial, Híbrido, Remoto...
+  final String category; // área da vaga
   final String description;
   final String? salary;
   final String logoUrl;
@@ -42,25 +42,25 @@ class Job extends Equatable {
   });
 
   Job copyWith({bool? isSaved}) => Job(
-        id: id,
-        title: title,
-        company: company,
-        location: location,
-        type: type,
-        category: category,
-        description: description,
-        salary: salary,
-        logoUrl: logoUrl,
-        postedAt: postedAt,
-        isSaved: isSaved ?? this.isSaved,
-        about: about,
-        responsibilities: responsibilities,
-        requiredQualifications: requiredQualifications,
-        preferredQualifications: preferredQualifications,
-        benefits: benefits,
-        numberOfPositions: numberOfPositions,
-        deadline: deadline,
-      );
+    id: id,
+    title: title,
+    company: company,
+    location: location,
+    type: type,
+    category: category,
+    description: description,
+    salary: salary,
+    logoUrl: logoUrl,
+    postedAt: postedAt,
+    isSaved: isSaved ?? this.isSaved,
+    about: about,
+    responsibilities: responsibilities,
+    requiredQualifications: requiredQualifications,
+    preferredQualifications: preferredQualifications,
+    benefits: benefits,
+    numberOfPositions: numberOfPositions,
+    deadline: deadline,
+  );
 
   @override
   List<Object?> get props => [id];

@@ -13,8 +13,7 @@ class GetConversationMessages
   @override
   Future<Either<Failure, List<Message>>> call(
     GetConversationMessagesParams params,
-  ) =>
-      repository.getMessages(params.candidaturaId);
+  ) => repository.getMessages(params.candidaturaId);
 }
 
 class GetConversationMessagesParams extends Equatable {

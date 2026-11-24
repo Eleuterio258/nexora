@@ -11,13 +11,15 @@ class MessagesBloc extends Bloc<MessagesEvent, MessagesState> {
   final GetConversations _getConversations;
 
   MessagesBloc({required GetConversations getConversations})
-      : _getConversations = getConversations,
-        super(const MessagesInitial()) {
+    : _getConversations = getConversations,
+      super(const MessagesInitial()) {
     on<ConversationsLoadRequested>(_onLoad);
   }
 
   Future<void> _onLoad(
-      ConversationsLoadRequested event, Emitter<MessagesState> emit) async {
+    ConversationsLoadRequested event,
+    Emitter<MessagesState> emit,
+  ) async {
     emit(const MessagesLoading());
     final result = await _getConversations(const NoParams());
     result.fold(

@@ -8,10 +8,7 @@ class UpdateEducationParams {
   final int id;
   final EducationModel education;
 
-  const UpdateEducationParams({
-    required this.id,
-    required this.education,
-  });
+  const UpdateEducationParams({required this.id, required this.education});
 }
 
 class UpdateEducation implements UseCase<Unit, UpdateEducationParams> {

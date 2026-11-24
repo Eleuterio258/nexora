@@ -4,6 +4,9 @@ import '../features/experience/data/models/experience_model.dart';
 import '../features/experience/presentation/bloc/experience_bloc.dart';
 import '../l10n/strings.dart';
 import '../widgets/nexora_logo.dart';
+import '../widgets/app_button.dart';
+import '../widgets/app_feedback.dart';
+import '../widgets/app_text_field.dart';
 
 class ExperienceScreen extends StatefulWidget {
   const ExperienceScreen({super.key});
@@ -28,8 +31,10 @@ class _ExperienceScreenState extends State<ExperienceScreen> {
       appBar: AppBar(
         backgroundColor: kPrimary,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+        leading: AppIconButton(
+          icon: Icons.arrow_back,
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          inverse: true,
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -41,8 +46,10 @@ class _ExperienceScreenState extends State<ExperienceScreen> {
           ),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.add, color: Colors.white, size: 26),
+          AppIconButton(
+            icon: Icons.add,
+            tooltip: strings.experienceAdd,
+            inverse: true,
             onPressed: () => _showAddSheet(context),
           ),
         ],
@@ -50,7 +57,7 @@ class _ExperienceScreenState extends State<ExperienceScreen> {
       body: BlocBuilder<ExperienceBloc, ExperienceState>(
         builder: (context, state) {
           if (state is ExperienceLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const AppSkeletonList();
           }
 
           final experiences = state is ExperiencesLoaded
@@ -58,11 +65,14 @@ class _ExperienceScreenState extends State<ExperienceScreen> {
               : <ExperienceModel>[];
 
           if (experiences.isEmpty) {
-            return _EmptyState(
+            return AppStateView(
+              kind: AppStateKind.empty,
               icon: Icons.work_outline,
-              label: strings.experienceEmptyTitle,
-              sub: strings.experienceEmptySub,
-              onAdd: () => _showAddSheet(context),
+              title: strings.experienceEmptyTitle,
+              message: strings.experienceEmptySub,
+              actionLabel: strings.experienceEmptyAdd,
+              actionIcon: Icons.add,
+              onAction: () => _showAddSheet(context),
             );
           }
 
@@ -72,9 +82,9 @@ class _ExperienceScreenState extends State<ExperienceScreen> {
             separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (context, i) => _ExpCard(
               exp: experiences[i],
-              onDelete: () => context
-                  .read<ExperienceBloc>()
-                  .add(ExperienceDeleted(experiences[i].id)),
+              onDelete: () => context.read<ExperienceBloc>().add(
+                ExperienceDeleted(experiences[i].id),
+              ),
             ),
           );
         },
@@ -125,7 +135,7 @@ class _ExpCard extends StatelessWidget {
               color: Color(0x07000000),
               blurRadius: 8,
               offset: Offset(0, 2),
-            )
+            ),
           ],
         ),
         child: Padding(
@@ -270,6 +280,7 @@ class _AddExpScreen extends StatefulWidget {
 }
 
 class _AddExpScreenState extends State<_AddExpScreen> {
+  final _formKey = GlobalKey<FormState>();
   final _cargoCtrl = TextEditingController();
   final _empresaCtrl = TextEditingController();
   final _localCtrl = TextEditingController();
@@ -298,8 +309,10 @@ class _AddExpScreenState extends State<_AddExpScreen> {
       appBar: AppBar(
         backgroundColor: kPrimary,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+        leading: AppIconButton(
+          icon: Icons.arrow_back,
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          inverse: true,
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -313,110 +326,128 @@ class _AddExpScreenState extends State<_AddExpScreen> {
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _SheetField(
-              label: strings.experienceJobTitle,
-              icon: Icons.work_outline,
-              controller: _cargoCtrl,
-            ),
-            const SizedBox(height: 12),
-            _SheetField(
-              label: strings.experienceCompany,
-              icon: Icons.business_outlined,
-              controller: _empresaCtrl,
-            ),
-            const SizedBox(height: 12),
-            _SheetField(
-              label: strings.experienceLocation,
-              icon: Icons.location_on_outlined,
-              controller: _localCtrl,
-            ),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(
-                child: _SheetField(
-                  label: strings.experienceStartDate,
-                  icon: Icons.calendar_today_outlined,
-                  controller: _dataInicioCtrl,
-                  hint: 'YYYY-MM-DD',
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SheetField(
+                label: strings.experienceJobTitle,
+                icon: Icons.work_outline,
+                controller: _cargoCtrl,
+                required: true,
+                validator: (v) =>
+                    (v ?? '').trim().isEmpty ? 'Indica o cargo.' : null,
+              ),
+              const SizedBox(height: 12),
+              _SheetField(
+                label: strings.experienceCompany,
+                icon: Icons.business_outlined,
+                controller: _empresaCtrl,
+                required: true,
+                validator: (v) =>
+                    (v ?? '').trim().isEmpty ? 'Indica a empresa.' : null,
+              ),
+              const SizedBox(height: 12),
+              _SheetField(
+                label: strings.experienceLocation,
+                icon: Icons.location_on_outlined,
+                controller: _localCtrl,
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _SheetField(
+                      label: strings.experienceStartDate,
+                      icon: Icons.calendar_today_outlined,
+                      controller: _dataInicioCtrl,
+                      hint: 'YYYY-MM-DD',
+                      required: true,
+                      validator: (v) => (v ?? '').trim().isEmpty
+                          ? 'Indica a data.'
+                          : _validateDate(v),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _SheetField(
+                      label: strings.experienceEndDate,
+                      icon: Icons.calendar_today_outlined,
+                      controller: _dataFimCtrl,
+                      hint: 'YYYY-MM-DD',
+                      validator: (v) {
+                        final base = _validateDate(v);
+                        if (base != null) return base;
+                        final ini = DateTime.tryParse(
+                          _dataInicioCtrl.text.trim(),
+                        );
+                        final fim = DateTime.tryParse((v ?? '').trim());
+                        if (ini != null && fim != null && fim.isBefore(ini)) {
+                          return 'Anterior à data de início.';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Checkbox(
+                    value: _actual,
+                    onChanged: (v) => setState(() => _actual = v ?? false),
+                    activeColor: kPrimary,
+                  ),
+                  Text(
+                    strings.experienceCurrent,
+                    style: const TextStyle(
+                      color: Color(0xFF1A2E2A),
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              _SheetField(
+                label: strings.experienceDescription,
+                icon: Icons.notes_outlined,
+                controller: _descricaoCtrl,
+                maxLines: 4,
+              ),
+              const SizedBox(height: 32),
+              SizedBox(
+                width: double.infinity,
+                child: AppButton.primary(
+                  label: strings.experienceAdd,
+                  onPressed: _save,
+                  expand: true,
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _SheetField(
-                  label: strings.experienceEndDate,
-                  icon: Icons.calendar_today_outlined,
-                  controller: _dataFimCtrl,
-                  hint: 'YYYY-MM-DD',
-                ),
-              ),
-            ]),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Checkbox(
-                  value: _actual,
-                  onChanged: (v) => setState(() => _actual = v ?? false),
-                  activeColor: kPrimary,
-                ),
-                Text(
-                  strings.experienceCurrent,
-                  style: const TextStyle(
-                    color: Color(0xFF1A2E2A),
-                    fontSize: 14,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            _SheetField(
-              label: strings.experienceDescription,
-              icon: Icons.notes_outlined,
-              controller: _descricaoCtrl,
-              maxLines: 4,
-            ),
-            const SizedBox(height: 32),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton(
-                onPressed: _save,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: kPrimary,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Text(
-                  strings.experienceAdd,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
+  /// Data opcional no formato que o backend espera (AAAA-MM-DD).
+  String? _validateDate(String? v) {
+    final text = (v ?? '').trim();
+    if (text.isEmpty) return null;
+    final ok =
+        RegExp(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$').hasMatch(text) &&
+        DateTime.tryParse(text) != null;
+    return ok ? null : 'Usa o formato AAAA-MM-DD.';
+  }
+
   void _save() {
+    // Erros aparecem junto de cada campo (nao num toast que desaparece).
+    if (!_formKey.currentState!.validate()) return;
     final cargo = _cargoCtrl.text.trim();
     final empresa = _empresaCtrl.text.trim();
     final dataInicio = _dataInicioCtrl.text.trim();
-
-    if (cargo.isEmpty || empresa.isEmpty || dataInicio.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Cargo, empresa e data de início são obrigatórios')),
-      );
-      return;
-    }
 
     final dataFim = _dataFimCtrl.text.trim();
     final experience = ExperienceModel(
@@ -452,111 +483,24 @@ class _SheetField extends StatelessWidget {
     required this.controller,
     this.maxLines = 1,
     this.hint,
+    this.required = false,
+    this.validator,
   });
 
+  final bool required;
+  final FormFieldValidator<String>? validator;
+
+  // Delega no AppTextField (etiqueta fixa, 44px, estados). O [icon] deixou
+  // de ser desenhado: icones so com funcao (regras de campos).
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE8E8E8)),
-      ),
-      child: TextField(
-        controller: controller,
-        maxLines: maxLines,
-        decoration: InputDecoration(
-          labelText: label,
-          hintText: hint,
-          labelStyle: const TextStyle(
-            color: Color(0xFF9AA5B1),
-            fontSize: 13,
-          ),
-          prefixIcon: Icon(icon, color: kPrimary, size: 18),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 12,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String sub;
-  final VoidCallback onAdd;
-
-  const _EmptyState({
-    required this.icon,
-    required this.label,
-    required this.sub,
-    required this.onAdd,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppStrings.of(context);
-
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              color: const Color(0xFFE8F8F0),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Icon(icon, color: kPrimary, size: 36),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            label,
-            style: const TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 16,
-              color: Color(0xFF1A2E2A),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            sub,
-            style: const TextStyle(
-              color: Color(0xFF9AA5B1),
-              fontSize: 13,
-            ),
-          ),
-          const SizedBox(height: 24),
-          ElevatedButton.icon(
-            onPressed: onAdd,
-            icon: const Icon(Icons.add, size: 18),
-            label: Text(
-              strings.experienceEmptyAdd,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: kPrimary,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 28,
-                vertical: 14,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-          ),
-        ],
-      ),
+    return AppTextField(
+      label: label,
+      controller: controller,
+      hint: hint,
+      required: required,
+      validator: validator,
+      type: maxLines > 1 ? AppFieldType.multiline : AppFieldType.text,
     );
   }
 }

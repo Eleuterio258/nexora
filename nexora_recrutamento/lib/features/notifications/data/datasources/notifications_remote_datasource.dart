@@ -9,7 +9,8 @@ abstract class NotificationsRemoteDataSource {
   Future<void> markAllAsRead();
 }
 
-class NotificationsRemoteDataSourceImpl implements NotificationsRemoteDataSource {
+class NotificationsRemoteDataSourceImpl
+    implements NotificationsRemoteDataSource {
   final RestClient client;
 
   const NotificationsRemoteDataSourceImpl({required this.client});

@@ -98,9 +98,7 @@ void setupDependencies() {
   getIt.registerSingleton<MessagesRemoteDataSource>(
     MessagesRemoteDataSourceImpl(client: getIt()),
   );
-  getIt.registerSingleton<ChatSocketService>(
-    ChatSocketService(store: getIt()),
-  );
+  getIt.registerSingleton<ChatSocketService>(ChatSocketService(store: getIt()));
   getIt.registerSingleton<ExperienceRemoteDataSource>(
     ExperienceRemoteDataSourceImpl(client: getIt()),
   );

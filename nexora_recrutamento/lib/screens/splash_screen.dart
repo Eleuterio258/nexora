@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../core/constants/app_assets.dart';
 import '../core/constants/app_colors.dart';
+import '../core/theme/app_spacing.dart';
+import '../core/theme/app_typography.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 
 /// Mostra a animacao de arranque e, assim que o [AuthBloc] souber se ha
@@ -22,6 +25,10 @@ class _SplashScreenState extends State<SplashScreen>
   late final Animation<double> _fadeAnim;
   late final Animation<double> _scaleAnim;
 
+  /// Versao lida do pubspec.yaml (campo `version`) em tempo de execucao,
+  /// para nao ter de ser actualizada a mao neste ecra.
+  String _version = '';
+
   @override
   void initState() {
     super.initState();
@@ -38,6 +45,21 @@ class _SplashScreenState extends State<SplashScreen>
     ).animate(CurvedAnimation(parent: _animCtrl, curve: Curves.easeOutBack));
 
     _animCtrl.forward();
+    _loadVersion();
+  }
+
+  Future<void> _loadVersion() async {
+    try {
+      final pubspec = await rootBundle.loadString('pubspec.yaml');
+      final match = RegExp(
+        r'^version:\s*([^\s+#]+)',
+        multiLine: true,
+      ).firstMatch(pubspec);
+      if (match == null || !mounted) return;
+      setState(() => _version = match.group(1)!);
+    } catch (_) {
+      // Sem versao disponivel: o texto fica simplesmente oculto.
+    }
   }
 
   @override
@@ -129,12 +151,13 @@ class _SplashScreenState extends State<SplashScreen>
                           minHeight: 2,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.s16),
+                      // Tamanho fixo da escala (caption) em vez de % da
+                      // largura: legivel em telemovel e sem crescer em tablet.
                       Text(
-                        'Versao 1.0.0',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.78),
-                          fontSize: size.width * 0.03,
+                        _version.isEmpty ? '' : 'Versao $_version',
+                        style: AppTypography.caption.copyWith(
+                          color: Colors.white.withValues(alpha: 0.8),
                         ),
                       ),
                     ],

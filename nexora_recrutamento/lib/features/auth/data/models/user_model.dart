@@ -26,21 +26,22 @@ class UserModel extends User {
       refreshToken: refreshToken,
       // API devolve as permissões em "escopo" (ex.: ["portal_candidato"]);
       // "permissoes" é mantido como alternativa para outras origens.
-      permissoes: (json['permissoes'] as List<dynamic>? ??
-              json['escopo'] as List<dynamic>?)
-          ?.map((e) => e.toString())
-          .toList() ??
+      permissoes:
+          (json['permissoes'] as List<dynamic>? ??
+                  json['escopo'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
           [],
       tenantId: json['tenant_id'] as int?,
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'nome': nome,
-        'email': email,
-        'telefone': telefone,
-        'permissoes': permissoes,
-        'tenant_id': tenantId,
-      };
+    'id': id,
+    'nome': nome,
+    'email': email,
+    'telefone': telefone,
+    'permissoes': permissoes,
+    'tenant_id': tenantId,
+  };
 }

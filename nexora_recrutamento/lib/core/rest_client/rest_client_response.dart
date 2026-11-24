@@ -1,10 +1,6 @@
- class RestClientResponse<T> {
+class RestClientResponse<T> {
   T? data;
   int? statusCode;
   String? statusMessage;
-  RestClientResponse({
-    this.data,
-    this.statusCode,
-    this.statusMessage,
-  });
+  RestClientResponse({this.data, this.statusCode, this.statusMessage});
 }

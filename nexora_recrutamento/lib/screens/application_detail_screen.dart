@@ -75,11 +75,19 @@ class ApplicationDetailScreen extends StatelessWidget {
                               width: 36,
                               height: 36,
                               decoration: BoxDecoration(
-                                color: const Color.fromRGBO(255, 255, 255, 0.15),
+                                color: const Color.fromRGBO(
+                                  255,
+                                  255,
+                                  255,
+                                  0.15,
+                                ),
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: const Icon(Icons.arrow_back,
-                                  color: Colors.white, size: 20),
+                              child: const Icon(
+                                Icons.arrow_back,
+                                color: Colors.white,
+                                size: 20,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -95,7 +103,9 @@ class ApplicationDetailScreen extends StatelessWidget {
                           ),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 5),
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
                             decoration: BoxDecoration(
                               color: _statusBg,
                               borderRadius: BorderRadius.circular(20),
@@ -145,14 +155,22 @@ class ApplicationDetailScreen extends StatelessWidget {
                                     Text(
                                       application.company,
                                       style: const TextStyle(
-                                        color: Color.fromRGBO(255, 255, 255, 0.85),
+                                        color: Color.fromRGBO(
+                                          255,
+                                          255,
+                                          255,
+                                          0.85,
+                                        ),
                                         fontSize: 13.5,
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
                                     const SizedBox(width: 4),
-                                    const Icon(Icons.verified,
-                                        color: Colors.white, size: 14),
+                                    const Icon(
+                                      Icons.verified,
+                                      color: Colors.white,
+                                      size: 14,
+                                    ),
                                   ],
                                 ),
                                 if (application.trackingCode != null) ...[
@@ -190,8 +208,11 @@ class ApplicationDetailScreen extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.calendar_today_outlined,
-                              size: 14, color: Colors.grey.shade500),
+                          Icon(
+                            Icons.calendar_today_outlined,
+                            size: 14,
+                            color: Colors.grey.shade500,
+                          ),
                           const SizedBox(width: 6),
                           Text(
                             'Submetida em ${_fmt(application.appliedAt)}',
@@ -235,7 +256,8 @@ class ApplicationDetailScreen extends StatelessWidget {
                             ),
                             _TimelineStep(
                               label: 'Decisão',
-                              sublabel: application.status ==
+                              sublabel:
+                                  application.status ==
                                       ApplicationStatus.rejected
                                   ? 'Não seleccionada desta vez'
                                   : 'Decisão final da candidatura',
@@ -306,7 +328,11 @@ class _SectionCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.all(Radius.circular(8)),
         boxShadow: [
-          BoxShadow(color: Color(0x07000000), blurRadius: 8, offset: Offset(0, 2)),
+          BoxShadow(
+            color: Color(0x07000000),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
@@ -362,12 +388,18 @@ class _TimelineStep extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: isDone ? kPrimary : Colors.white,
                   border: Border.all(
-                    color: (isDone || isCurrent) ? kPrimary : Colors.grey.shade300,
+                    color: (isDone || isCurrent)
+                        ? kPrimary
+                        : Colors.grey.shade300,
                     width: 1.5,
                   ),
                 ),
                 child: Icon(
-                  isDone ? Icons.check : (isCurrent ? Icons.radio_button_checked : Icons.radio_button_unchecked),
+                  isDone
+                      ? Icons.check
+                      : (isCurrent
+                            ? Icons.radio_button_checked
+                            : Icons.radio_button_unchecked),
                   size: 14,
                   color: isDone
                       ? Colors.white
@@ -400,17 +432,18 @@ class _TimelineStep extends StatelessWidget {
                       color: isCurrent
                           ? kPrimary
                           : (isDone
-                              ? const Color(0xFF1A2E2A)
-                              : Colors.grey.shade400),
+                                ? const Color(0xFF1A2E2A)
+                                : Colors.grey.shade400),
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     sublabel,
                     style: TextStyle(
-                        color: Colors.grey.shade400,
-                        fontSize: 12,
-                        height: 1.3),
+                      color: Colors.grey.shade400,
+                      fontSize: 12,
+                      height: 1.3,
+                    ),
                   ),
                 ],
               ),
@@ -420,8 +453,7 @@ class _TimelineStep extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: const Color(0xFFE8F8F0),
                   borderRadius: BorderRadius.circular(20),
@@ -429,9 +461,10 @@ class _TimelineStep extends StatelessWidget {
                 child: const Text(
                   'Concluído',
                   style: TextStyle(
-                      color: kPrimary,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600),
+                    color: kPrimary,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
@@ -439,8 +472,7 @@ class _TimelineStep extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: const Color(0xFFEBF3FF),
                   borderRadius: BorderRadius.circular(20),
@@ -448,9 +480,10 @@ class _TimelineStep extends StatelessWidget {
                 child: const Text(
                   'Actual',
                   style: TextStyle(
-                      color: Color(0xFF4A90D9),
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600),
+                    color: Color(0xFF4A90D9),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
@@ -484,9 +517,7 @@ class _DetailRow extends StatelessWidget {
             const SizedBox(width: 10),
             Text(
               label,
-              style: TextStyle(
-                  color: Colors.grey.shade500,
-                  fontSize: 13),
+              style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
             ),
             const Spacer(),
             Flexible(

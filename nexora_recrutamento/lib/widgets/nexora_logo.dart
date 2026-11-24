@@ -103,7 +103,10 @@ class _GreenWavePainter extends CustomPainter {
       ..cubicTo(w * 1.1, 0, w * 1.0, h * 0.55, w * 0.78, h * 0.5)
       ..cubicTo(w * 0.6, h * 0.45, w * 0.55, h * 0.25, w * 0.7, 0)
       ..close();
-    canvas.drawPath(p2, paint..color = const Color.fromRGBO(255, 255, 255, 0.05));
+    canvas.drawPath(
+      p2,
+      paint..color = const Color.fromRGBO(255, 255, 255, 0.05),
+    );
   }
 
   @override

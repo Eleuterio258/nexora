@@ -5,6 +5,7 @@ import '../features/messages/domain/entities/conversation.dart';
 import '../features/messages/presentation/bloc/messages_bloc.dart';
 import '../widgets/nexora_logo.dart';
 import 'chat_screen.dart';
+import '../widgets/app_feedback.dart';
 
 const _avatarPalette = [
   Color(0xFFB5937A),
@@ -52,9 +53,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
                     ),
                   ),
                   GestureDetector(
-                    onTap: () => context
-                        .read<MessagesBloc>()
-                        .add(const ConversationsLoadRequested()),
+                    onTap: () => context.read<MessagesBloc>().add(
+                      const ConversationsLoadRequested(),
+                    ),
                     child: Container(
                       width: 38,
                       height: 38,
@@ -62,8 +63,11 @@ class _MessagesScreenState extends State<MessagesScreen> {
                         shape: BoxShape.circle,
                         border: Border.all(color: const Color(0xFFDDDDDD)),
                       ),
-                      child: const Icon(Icons.refresh,
-                          color: Color(0xFF1A2E2A), size: 18),
+                      child: const Icon(
+                        Icons.refresh,
+                        color: Color(0xFF1A2E2A),
+                        size: 18,
+                      ),
                     ),
                   ),
                 ],
@@ -87,29 +91,24 @@ class _MessagesScreenState extends State<MessagesScreen> {
               child: BlocBuilder<MessagesBloc, MessagesState>(
                 builder: (context, state) {
                   if (state is MessagesLoading || state is MessagesInitial) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const AppSkeletonList();
                   }
                   if (state is MessagesFailureState) {
-                    return Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 32),
-                        child: Text(
-                          state.message,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.grey.shade600),
-                        ),
+                    return AppStateView.error(
+                      message: state.message,
+                      onAction: () => context.read<MessagesBloc>().add(
+                        const ConversationsLoadRequested(),
                       ),
                     );
                   }
                   final conversations =
                       (state as ConversationsLoaded).conversations;
                   if (conversations.isEmpty) {
-                    return Center(
-                      child: Text(
-                        'Ainda não tem conversas.\nCandidate-se a uma vaga para começar.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.grey.shade500),
-                      ),
+                    return const AppStateView(
+                      kind: AppStateKind.empty,
+                      icon: Icons.forum_outlined,
+                      title: 'Ainda não tem conversas',
+                      message: 'Candidate-se a uma vaga para começar.',
                     );
                   }
                   return ListView.separated(
@@ -219,8 +218,10 @@ class _ConversationTile extends StatelessWidget {
                       ),
                       Text(
                         _formatConversationTime(conv.lastMessageAt),
-                        style:
-                            TextStyle(color: Colors.grey.shade400, fontSize: 12),
+                        style: TextStyle(
+                          color: Colors.grey.shade400,
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),
@@ -238,8 +239,10 @@ class _ConversationTile extends StatelessWidget {
                           preview,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style:
-                              TextStyle(color: Colors.grey.shade500, fontSize: 13),
+                          style: TextStyle(
+                            color: Colors.grey.shade500,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                       if (conv.unreadCount > 0) ...[

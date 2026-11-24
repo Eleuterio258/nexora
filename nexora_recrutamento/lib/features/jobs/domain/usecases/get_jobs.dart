@@ -10,8 +10,12 @@ class GetJobs extends UseCase<List<Job>, GetJobsParams> {
   const GetJobs(this.repository);
 
   @override
-  Future<Either<Failure, List<Job>>> call(GetJobsParams params) => repository
-      .getJobs(category: params.category, query: params.query, tenantId: params.tenantId);
+  Future<Either<Failure, List<Job>>> call(GetJobsParams params) =>
+      repository.getJobs(
+        category: params.category,
+        query: params.query,
+        tenantId: params.tenantId,
+      );
 }
 
 class GetJobsParams extends Equatable {

@@ -16,38 +16,45 @@ class AppStrings {
   String get onbSkip => _pt ? 'Saltar' : 'Skip';
   String get onbNext => _pt ? 'Próximo' : 'Next';
   String get onbGetStarted => _pt ? 'Começar' : 'Get Started';
-  String get onbHaveAccount => _pt ? 'Já tens uma conta? ' : 'Already have an account? ';
+  String get onbHaveAccount =>
+      _pt ? 'Já tens uma conta? ' : 'Already have an account? ';
   String get onbSignIn => _pt ? 'Entrar' : 'Sign In';
 
   List<OnbSlideStrings> get onbSlides => _pt ? _slidesPt : _slidesEn;
 
   static const _slidesPt = [
     OnbSlideStrings(
-      title: 'Encontra o Teu\nEmprego de Sonho',
-      body: 'Explora milhares de vagas adaptadas às tuas competências e experiência. A tua próxima oportunidade está a um toque de distância.',
+      title: 'A Tua Empresa\nNa Palma da Mão',
+      body:
+          'Vendas, facturação, stock e finanças num só lugar. Acompanha o negócio em tempo real, onde quer que estejas.',
     ),
     OnbSlideStrings(
-      title: 'Candidata-te\nCom Um Toque',
-      body: 'Guarda o teu perfil uma vez e candidata-te a várias posições instantaneamente. Destaca-te junto dos recrutadores com um perfil completo e cuidado.',
+      title: 'Factura e Vende\nSem Complicações',
+      body:
+          'Emite facturas e recibos em segundos, controla o stock automaticamente e recebe pagamentos por M-Pesa, e-Mola ou banco.',
     ),
     OnbSlideStrings(
-      title: 'Conquista\na Oferta',
-      body: 'Recebe uma notificação no momento em que um recrutador mostrar interesse. Conversa, marca entrevistas e aceita propostas — tudo num só lugar.',
+      title: 'Decide Com\nInformação Real',
+      body:
+          'Relatórios, contabilidade e recursos humanos sempre actualizados. A Nexora ERP trata da gestão para te focares no crescimento.',
     ),
   ];
 
   static const _slidesEn = [
     OnbSlideStrings(
-      title: 'Find Your\nDream Job',
-      body: 'Browse thousands of job listings tailored to your skills and experience. Your next opportunity is just a tap away.',
+      title: 'Your Business\nIn Your Hands',
+      body:
+          'Sales, invoicing, stock and finance in one place. Follow your business in real time, wherever you are.',
     ),
     OnbSlideStrings(
-      title: 'Apply With\nOne Tap',
-      body: 'Save your profile once and apply to multiple positions instantly. Stand out to recruiters with a polished, complete profile.',
+      title: 'Invoice and Sell\nWithout Hassle',
+      body:
+          'Issue invoices and receipts in seconds, track stock automatically and get paid via M-Pesa, e-Mola or bank transfer.',
     ),
     OnbSlideStrings(
-      title: 'Land the\nOffer',
-      body: 'Get notified the moment a recruiter is interested. Chat, schedule interviews, and accept offers — all in one place.',
+      title: 'Decide With\nReal Data',
+      body:
+          'Reports, accounting and HR always up to date. Nexora ERP handles the management so you can focus on growth.',
     ),
   ];
 
@@ -57,29 +64,65 @@ class AppStrings {
   String get authRegister => _pt ? 'Criar Conta' : 'Create Account';
   String get authEmail => _pt ? 'E-mail' : 'Email';
   String get authPassword => _pt ? 'Palavra-passe' : 'Password';
-  String get authForgotPassword => _pt ? 'Esqueceste a palavra-passe?' : 'Forgot password?';
-  String get authNoAccount => _pt ? 'Não tens conta? ' : "Don't have an account? ";
-  String get authHaveAccount => _pt ? 'Já tens conta? ' : 'Already have an account? ';
+  String get authForgotPassword =>
+      _pt ? 'Esqueceste a palavra-passe?' : 'Forgot password?';
+  String get authNoAccount =>
+      _pt ? 'Não tens conta? ' : "Don't have an account? ";
+  String get authHaveAccount =>
+      _pt ? 'Já tens conta? ' : 'Already have an account? ';
   String get authName => _pt ? 'Nome completo' : 'Full name';
 
   // Login screen
-  String get loginWelcome => _pt ? 'Bem-vindo de volta!' : 'Welcome back!';
-  String get loginSubtitle => _pt ? 'Entra para continuar na tua conta.' : 'Sign in to continue to your account.';
-  String get loginEmailHint => _pt ? 'Insere o teu e-mail' : 'Enter your email';
-  String get loginPasswordHint => _pt ? 'Insere a tua palavra-passe' : 'Enter your password';
+  String get loginWelcome => _pt ? 'Iniciar sessão' : 'Sign in';
+  String get loginSubtitle => _pt
+      ? 'Usa as credenciais da tua empresa.'
+      : 'Use your company credentials.';
+  String get loginEmailHint => _pt ? 'nome@empresa.co.mz' : 'name@company.com';
+  String get loginPasswordHint => _pt ? 'A tua palavra-passe' : 'Your password';
+  String get loginForgotShort => _pt ? 'Esqueceste-te?' : 'Forgot?';
+  String get loginForgotInfo => _pt
+      ? 'Para repor a palavra-passe, contacta o administrador do sistema da tua empresa.'
+      : 'To reset your password, contact your company system administrator.';
+  String get loginNoAccessInfo => _pt
+      ? 'Sem acesso? Pede ao administrador da tua empresa para criar a tua conta.'
+      : 'No access? Ask your company administrator to create your account.';
+  String get loginEmailRequired =>
+      _pt ? 'Indica o teu e-mail.' : 'Enter your email.';
+  String get loginEmailInvalid => _pt ? 'E-mail inválido.' : 'Invalid email.';
+  String get loginPasswordRequired =>
+      _pt ? 'Indica a palavra-passe.' : 'Enter your password.';
+  String get loginShowPassword =>
+      _pt ? 'Mostrar palavra-passe' : 'Show password';
+  String get loginHidePassword =>
+      _pt ? 'Ocultar palavra-passe' : 'Hide password';
   String get loginOrDivider => _pt ? 'OU' : 'OR';
-  String get loginFillFields => _pt ? 'Preenche o e-mail e a palavra-passe.' : 'Please fill in email and password.';
+  String get loginFillFields => _pt
+      ? 'Preenche o e-mail e a palavra-passe.'
+      : 'Please fill in email and password.';
 
   // Register screen
   String get registerTitle => _pt ? 'Criar Conta' : 'Create Account';
-  String get registerSubtitle => _pt ? 'Junta-te à Nexora e encontra as melhores oportunidades de emprego.' : 'Join Nexora and find the best job opportunities.';
-  String get registerConfirmPasswordHint => _pt ? 'Confirmar palavra-passe' : 'Confirm Password';
+  String get registerSubtitle => _pt
+      ? 'Junta-te à Nexora e encontra as melhores oportunidades de emprego.'
+      : 'Join Nexora and find the best job opportunities.';
+  String get registerConfirmPasswordHint =>
+      _pt ? 'Confirmar palavra-passe' : 'Confirm Password';
   String get registerAgreeTerms => _pt ? 'Concordo com os ' : 'I agree to the ';
-  String get registerTermsAndConditions => _pt ? 'Termos e Condições' : 'Terms and Conditions';
-  String get registerFillAllFields => _pt ? 'Preenche todos os campos.' : 'Please fill in all fields.';
-  String get registerPasswordMinLength => _pt ? 'A palavra-passe deve ter pelo menos 6 caracteres.' : 'Password must be at least 6 characters.';
-  String get registerPasswordsDoNotMatch => _pt ? 'As palavras-passe não coincidem.' : 'Passwords do not match.';
-  String get registerAcceptTerms => _pt ? 'Tem de aceitar os Termos e Condições.' : 'You must accept the Terms and Conditions.';
+  String get registerTermsAndConditions =>
+      _pt ? 'Termos e Condições' : 'Terms and Conditions';
+  String get registerNameRequired => _pt
+      ? 'Indica o nome completo (mínimo 2 letras).'
+      : 'Enter your full name (at least 2 letters).';
+  String get registerFillAllFields =>
+      _pt ? 'Preenche todos os campos.' : 'Please fill in all fields.';
+  String get registerPasswordMinLength => _pt
+      ? 'A palavra-passe deve ter pelo menos 6 caracteres.'
+      : 'Password must be at least 6 characters.';
+  String get registerPasswordsDoNotMatch =>
+      _pt ? 'As palavras-passe não coincidem.' : 'Passwords do not match.';
+  String get registerAcceptTerms => _pt
+      ? 'Tem de aceitar os Termos e Condições.'
+      : 'You must accept the Terms and Conditions.';
 
   // ── Common ─────────────────────────────────────────────────────
 
@@ -225,14 +268,12 @@ class AppStrings {
   String get settingsLanguage => _pt ? 'Idioma' : 'Language';
   String get settingsLogout => _pt ? 'Terminar Sessão' : 'Sign Out';
   String get settingsNotifications => _pt ? 'Notificações' : 'Notifications';
-  String get settingsJobAlerts =>
-      _pt ? 'Alertas de Vagas' : 'Job Alerts';
+  String get settingsJobAlerts => _pt ? 'Alertas de Vagas' : 'Job Alerts';
   String get settingsJobAlertsSub => _pt
       ? 'Novas vagas correspondentes ao seu perfil'
       : 'New jobs matching your profile';
-  String get settingsAppUpdates => _pt
-      ? 'Actualizações de Candidaturas'
-      : 'Application Updates';
+  String get settingsAppUpdates =>
+      _pt ? 'Actualizações de Candidaturas' : 'Application Updates';
   String get settingsAppUpdatesSub => _pt
       ? 'Alterações de estado nas suas candidaturas'
       : 'Status changes on your applications';
@@ -242,8 +283,8 @@ class AppStrings {
   String get settingsPrivacy => _pt ? 'Privacidade' : 'Privacy';
   String get settingsProfileVisible =>
       _pt ? 'Perfil Visível' : 'Profile Visibility';
-  String get settingsProfileVisibleSub =>
-      _pt ? 'Tornar o seu perfil visível aos recrutadores'
+  String get settingsProfileVisibleSub => _pt
+      ? 'Tornar o seu perfil visível aos recrutadores'
       : 'Make your profile visible to recruiters';
   String get settingsAppearance => _pt ? 'Aparência' : 'Appearance';
   String get settingsDarkMode => _pt ? 'Modo Escuro' : 'Dark Mode';
@@ -259,8 +300,7 @@ class AppStrings {
       ? 'Tem a certeza que pretende terminar a sessão?'
       : 'Are you sure you want to log out?';
   String get settingsCancel => _pt ? 'Cancelar' : 'Cancel';
-  String get settingsDeleteAccount =>
-      _pt ? 'Eliminar Conta' : 'Delete Account';
+  String get settingsDeleteAccount => _pt ? 'Eliminar Conta' : 'Delete Account';
 }
 
 class OnbSlideStrings {

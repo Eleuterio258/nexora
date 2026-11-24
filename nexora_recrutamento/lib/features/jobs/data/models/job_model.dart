@@ -56,18 +56,18 @@ class JobModel extends Job {
       (value as List<dynamic>?)?.map((e) => e.toString()).toList() ?? const [];
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'titulo': title,
-        'local': location,
-        'tipo': type,
-        'area': category,
-        'descricao': description,
-        'sobre_funcao': about,
-        'responsabilidades': responsibilities,
-        'req_obrigatorios': requiredQualifications,
-        'req_preferenciais': preferredQualifications,
-        'oferece': benefits,
-        'num_vagas': numberOfPositions,
-        'created_at': postedAt.toIso8601String(),
-      };
+    'id': id,
+    'titulo': title,
+    'local': location,
+    'tipo': type,
+    'area': category,
+    'descricao': description,
+    'sobre_funcao': about,
+    'responsabilidades': responsibilities,
+    'req_obrigatorios': requiredQualifications,
+    'req_preferenciais': preferredQualifications,
+    'oferece': benefits,
+    'num_vagas': numberOfPositions,
+    'created_at': postedAt.toIso8601String(),
+  };
 }

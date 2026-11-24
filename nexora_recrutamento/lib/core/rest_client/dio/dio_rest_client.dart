@@ -16,10 +16,7 @@ class DioRestClient implements RestClient {
     receiveTimeout: const Duration(milliseconds: 3000),
   );
 
-  DioRestClient({
-    required LocalStore localStore,
-    BaseOptions? baseOptions,
-  }) {
+  DioRestClient({required LocalStore localStore, BaseOptions? baseOptions}) {
     _dio = Dio(baseOptions ?? _defaultOptions);
     _dio.interceptors.add(AuthInterceptor(store: localStore, dio: _dio));
   }
@@ -166,7 +163,7 @@ class DioRestClient implements RestClient {
       final trimmed = data.trim();
       final looksLikeJson =
           (trimmed.startsWith('{') && trimmed.endsWith('}')) ||
-              (trimmed.startsWith('[') && trimmed.endsWith(']'));
+          (trimmed.startsWith('[') && trimmed.endsWith(']'));
       if (looksLikeJson) {
         try {
           data = jsonDecode(data);

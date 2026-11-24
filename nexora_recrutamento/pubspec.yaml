@@ -58,3 +58,24 @@ flutter:
     - assets/illustrations/
     - assets/images/
     - assets/logos/
+    # Lido pelo splash para mostrar a versao (campo `version`).
+    - pubspec.yaml
+
+  # Tipografia (ambas SIL OFL 1.1 — licencas em assets/fonts/OFL-*.txt):
+  #  - Montserrat: titulos (600 seccao, 700 ecra/destaque)
+  #  - Inter (subconjunto latino, cobre PT): corpo, etiquetas, botoes
+  fonts:
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/Montserrat-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Montserrat-Bold.ttf
+          weight: 700
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600

@@ -1,7 +1,22 @@
 import 'package:flutter/material.dart';
-import '../core/constants/app_colors.dart';
+import '../core/theme/app_spacing.dart';
+import '../core/theme/app_typography.dart';
 import '../l10n/strings.dart';
+import '../widgets/app_button.dart';
 
+/// Onboarding da Nexora ERP: 3 slides com foto real a ecra inteiro e o texto
+/// por cima.
+///
+/// Decisoes:
+/// - Um so caminho secundario ("Entrar", no topo) em vez de "Saltar" + link
+///   "Ja tens conta?" — ambos iam para o mesmo sitio.
+/// - Texto alinhado a esquerda: le-se melhor em blocos de varias linhas do
+///   que centrado.
+/// - Progresso em segmentos alinhados com o texto, que dizem tambem quantos
+///   passos faltam.
+/// - O gradiente escuro em baixo nao e decorativo: e o que garante contraste
+///   do texto branco sobre qualquer foto.
+/// - "Voltar" do Android recua um slide antes de sair.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -13,23 +28,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final _controller = PageController();
   int _page = 0;
 
-  static const _illustrations = [
-    'assets/illustrations/asset_real_1.png',
-    'assets/illustrations/asset_real_2.png',
-    'assets/illustrations/asset_real_3.png',
+  // Fotos reais da Unsplash (Unsplash License: uso comercial livre, sem
+  // atribuicao obrigatoria), recortadas a 1440x2560:
+  //  1. Ali Mkumbwa             — unsplash.com/photos/K-f_gTvdwTM
+  //  2. Christina/wocintechchat — unsplash.com/photos/8jwCWlsBys8
+  //  3. alex starnes            — unsplash.com/photos/PK_t0Lrh7MM
+  static const _photos = [
+    'assets/illustrations/onboarding_erp_1.jpg',
+    'assets/illustrations/onboarding_erp_2.jpg',
+    'assets/illustrations/onboarding_erp_3.jpg',
   ];
 
-  void _next(int slideCount) {
-    if (_page < slideCount - 1) {
-      _controller.nextPage(
-          duration: const Duration(milliseconds: 350), curve: Curves.easeInOut);
-    } else {
-      _goLogin();
-    }
-  }
+  static const _pageDuration = Duration(milliseconds: 300);
 
-  void _goLogin() {
-    Navigator.pushReplacementNamed(context, '/login');
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Evita o "piscar" da foto seguinte ao deslizar.
+    for (final p in _photos) {
+      precacheImage(AssetImage(p), context);
+    }
   }
 
   @override
@@ -38,174 +56,199 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
+  void _next(int count) {
+    if (_page < count - 1) {
+      _controller.nextPage(duration: _pageDuration, curve: Curves.easeOut);
+    } else {
+      _goLogin();
+    }
+  }
+
+  void _goLogin() => Navigator.pushReplacementNamed(context, '/login');
+
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     final slides = s.onbSlides;
     final isLast = _page == slides.length - 1;
+    final slide = slides[_page];
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Imagem full-screen (sem margens, bordas ou badges decorativos)
-          PageView.builder(
-            controller: _controller,
-            itemCount: slides.length,
-            onPageChanged: (i) => setState(() => _page = i),
-            itemBuilder: (_, i) => Image.asset(
-              _illustrations[i],
-              fit: BoxFit.cover,
-              width: double.infinity,
-              height: double.infinity,
+    return PopScope(
+      canPop: _page == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          _controller.previousPage(
+            duration: _pageDuration,
+            curve: Curves.easeOut,
+          );
+        }
+      },
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            PageView.builder(
+              controller: _controller,
+              itemCount: slides.length,
+              onPageChanged: (i) => setState(() => _page = i),
+              itemBuilder: (_, i) => Image.asset(
+                _photos[i],
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+              ),
             ),
-          ),
 
-          // Skip simples no topo direito
-          Positioned(
-            top: 16,
-            right: 20,
-            child: SafeArea(
-              top: true,
-              bottom: false,
-              child: isLast
-                  ? const SizedBox(height: 36)
-                  : GestureDetector(
-                      onTap: _goLogin,
-                      child: Text(
-                        s.onbSkip,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                          shadows: [
-                            Shadow(
-                              color: Colors.black45,
-                              blurRadius: 6,
-                            ),
-                          ],
-                        ),
-                      ),
+            // Contraste: leve no topo (para "Entrar"), forte em baixo (texto).
+            const Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: [0.0, 0.18, 0.45, 0.78, 1.0],
+                      colors: [
+                        Color(0x66000000),
+                        Color(0x00000000),
+                        Color(0x00000000),
+                        Color(0xB3000000),
+                        Color(0xE6000000),
+                      ],
                     ),
-            ),
-          ),
-
-          // Painel inferior com conteúdo
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: SafeArea(
-              top: false,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(28, 32, 28, 24),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(28),
-                    topRight: Radius.circular(28),
-                  ),
-                ),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        slides[_page].title,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF1A2E2A),
-                          height: 1.2,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        slides[_page].body,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          color: Color(0xFF6B7E7A),
-                          height: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 28),
-                      // Indicadores de página
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(
-                          slides.length,
-                          (i) => AnimatedContainer(
-                            duration: const Duration(milliseconds: 250),
-                            margin: const EdgeInsets.symmetric(horizontal: 4),
-                            width: i == _page ? 24 : 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              color: i == _page
-                                  ? AppColors.primary
-                                  : const Color(0xFFCCE8DA),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 28),
-                      // Botão principal
-                      SizedBox(
-                        width: double.infinity,
-                        height: 52,
-                        child: ElevatedButton(
-                          onPressed: () => _next(slides.length),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14)),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                isLast ? s.onbGetStarted : s.onbNext,
-                                style: const TextStyle(
-                                    fontSize: 16, fontWeight: FontWeight.w600),
-                              ),
-                              const SizedBox(width: 8),
-                              const Icon(Icons.arrow_forward_rounded, size: 20),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      // Link de login
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(s.onbHaveAccount,
-                              style: const TextStyle(
-                                  color: Color(0xFF6B7E7A), fontSize: 13.5)),
-                          GestureDetector(
-                            onTap: _goLogin,
-                            child: Text(s.onbSignIn,
-                                style: const TextStyle(
-                                    color: AppColors.primary,
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w600)),
-                          ),
-                        ],
-                      ),
-                    ],
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+
+            // ── Topo: accao secundaria ─────────────────────────────────
+            SafeArea(
+              child: Align(
+                alignment: Alignment.topRight,
+                child: Padding(
+                  padding: const EdgeInsets.only(
+                    top: AppSpacing.s4,
+                    right: AppSpacing.s8,
+                  ),
+                  child: AppButton.tertiary(
+                    label: s.onbSignIn,
+                    onPressed: _goLogin,
+                    inverse: true,
+                  ),
+                ),
+              ),
+            ),
+
+            // ── Baixo: conteudo do slide + accao principal ─────────────
+            SafeArea(
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppSpacing.readingMaxWidth,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.screenGutter,
+                      0,
+                      AppSpacing.screenGutter,
+                      AppSpacing.s24,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _ProgressSegments(
+                          count: slides.length,
+                          current: _page,
+                          label: '${_page + 1} / ${slides.length}',
+                        ),
+                        const SizedBox(height: AppSpacing.s24),
+                        Semantics(
+                          header: true,
+                          liveRegion: true,
+                          child: Text(
+                            slide.title,
+                            style: AppTypography.display.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.s16),
+                        Text(
+                          slide.body,
+                          style: AppTypography.bodyLarge.copyWith(
+                            color: Colors.white.withValues(alpha: 0.88),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.s32),
+
+                        AppButton.primary(
+                          label: isLast ? s.onbGetStarted : s.onbNext,
+                          onPressed: () => _next(slides.length),
+                          expand: true,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+/// Progresso em segmentos finos: o activo e os ja vistos a branco, os que
+/// faltam translucidos; o contador "1 / 3" fica a direita para leitura rapida
+/// e para leitores de ecra.
+class _ProgressSegments extends StatelessWidget {
+  final int count;
+  final int current;
+  final String label;
+
+  const _ProgressSegments({
+    required this.count,
+    required this.current,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Row(
+            children: List.generate(count, (i) {
+              final done = i <= current;
+              return Expanded(
+                child: Container(
+                  height: 3,
+                  margin: EdgeInsets.only(
+                    right: i == count - 1 ? 0 : AppSpacing.s8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: done
+                        ? Colors.white
+                        : Colors.white.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                  ),
+                ),
+              );
+            }),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.s16),
+        Text(
+          label,
+          style: AppTypography.caption.copyWith(
+            color: Colors.white.withValues(alpha: 0.8),
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
     );
   }
 }

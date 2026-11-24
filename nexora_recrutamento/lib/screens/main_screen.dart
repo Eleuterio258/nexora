@@ -36,8 +36,9 @@ class _MainScreenState extends State<MainScreen> {
     // (fornecidos em app.dart), por isso só pedimos os dados uma vez aqui,
     // logo que a sessão do candidato está confirmada.
     final authState = context.read<AuthBloc>().state;
-    final tenantId =
-        authState is AuthAuthenticated ? authState.user.tenantId : null;
+    final tenantId = authState is AuthAuthenticated
+        ? authState.user.tenantId
+        : null;
     context.read<JobBloc>().add(JobsLoadRequested(tenantId: tenantId));
     context.read<ApplicationBloc>().add(const ApplicationsLoadRequested());
   }
